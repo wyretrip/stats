@@ -230,6 +230,28 @@ open class WidgetWrapper: NSView, widget_p {
     }
 }
 
+/// Centralizes NSStatusItem lifecycle so re-assignment of a held status item
+/// slot removes the prior item from NSStatusBar.system first. Skipping the
+/// removal orphans the prior item as an empty/ghost slot in the menu bar.
+/// All mutations must happen on the main thread (AppKit requirement).
+public enum StatusItemSlot {
+    /// Replaces `slot` with `new`, removing the prior item from the menu bar
+    /// first if one exists. The `removeFromBar` closure is injectable for
+    /// testing — production callers rely on the default which invokes
+    /// `NSStatusBar.system.removeStatusItem(_:)`. Must be called on the main
+    /// thread (AppKit requirement).
+    public static func replace(
+        _ slot: inout NSStatusItem?,
+        with new: NSStatusItem?,
+        removeFromBar: (NSStatusItem) -> Void = { NSStatusBar.system.removeStatusItem($0) }
+    ) {
+        if let old = slot {
+            removeFromBar(old)
+        }
+        slot = new
+    }
+}
+
 public class SWidget {
     public let type: widget_t
     public let defaultWidget: widget_t
@@ -325,7 +347,12 @@ public class SWidget {
     public func setMenuBarItem(state: Bool) {
         if state {
             DispatchQueue.main.async(execute: {
-                self.menuBarItem = NSStatusBar.system.statusItem(withLength: self.item.frame.width)
+                // Release any prior item first so we don't orphan it as an
+                // empty slot in the menu bar (see StatusItemSlot).
+                StatusItemSlot.replace(
+                    &self.menuBarItem,
+                    with: NSStatusBar.system.statusItem(withLength: self.item.frame.width)
+                )
                 DispatchQueue.main.async(execute: {
                     self.menuBarItem?.autosaveName = "\(self.module)_\(self.type.rawValue)"
                 })
@@ -335,18 +362,17 @@ public class SWidget {
                 self.menuBarItem?.button?.addSubview(self.item)
                 self.menuBarItem?.button?.image = NSImage()
                 self.menuBarItem?.button?.toolTip = "\(localizedString(self.module)): \(self.type.name())"
-                
+
                 if let item = self.menuBarItem, !item.isVisible {
                     self.menuBarItem?.isVisible = true
                 }
-                
+
                 self.menuBarItem?.button?.target = self
                 self.menuBarItem?.button?.action = #selector(self.togglePopup)
                 self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
             })
-        } else if let item = self.menuBarItem {
-            NSStatusBar.system.removeStatusItem(item)
-            self.menuBarItem = nil
+        } else {
+            StatusItemSlot.replace(&self.menuBarItem, with: nil)
         }
     }
     
@@ -468,24 +494,28 @@ public class MenuBar {
         DispatchQueue.main.async(execute: {
             if state && self.active {
                 restoreNSStatusItemPosition(id: self.moduleName)
-                self.menuBarItem = NSStatusBar.system.statusItem(withLength: 0)
+                // Release any prior item first so we don't orphan it as an
+                // empty slot in the menu bar (see StatusItemSlot).
+                StatusItemSlot.replace(
+                    &self.menuBarItem,
+                    with: NSStatusBar.system.statusItem(withLength: 0)
+                )
                 DispatchQueue.main.async(execute: {
                     self.menuBarItem?.autosaveName = self.moduleName
                 })
                 self.menuBarItem?.isVisible = true
-                
+
                 self.menuBarItem?.button?.addSubview(self.view)
                 self.menuBarItem?.button?.image = NSImage()
                 self.menuBarItem?.button?.toolTip = "\(localizedString(self.moduleName))"
                 self.menuBarItem?.button?.target = self
                 self.menuBarItem?.button?.action = #selector(self.togglePopup)
                 self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
-                
+
                 self.recalculateWidth()
-            } else if let item = self.menuBarItem {
+            } else if self.menuBarItem != nil {
                 saveNSStatusItemPosition(id: self.moduleName)
-                NSStatusBar.system.removeStatusItem(item)
-                self.menuBarItem = nil
+                StatusItemSlot.replace(&self.menuBarItem, with: nil)
             }
         })
     }

@@ -182,3 +182,81 @@ class SMCHelperTests: XCTestCase {
         XCTAssertTrue(true, "App survived resetFanControl with missing smc binary in bundle")
     }
 }
+
+// MARK: - StatusItemSlot helper tests
+//
+// Regression tests for NSStatusItem lifecycle: multiple call sites in the app
+// reassigned a stored NSStatusItem property without first calling
+// NSStatusBar.system.removeStatusItem on the prior item, orphaning it in the
+// menu bar as a blank/ghost slot. StatusItemSlot.replace centralizes the
+// correct sequence.
+
+class StatusItemSlotTests: XCTestCase {
+    // Weak-ref observation of NSStatusItem release is unreliable on macOS 26+
+    // because the concrete NSSceneStatusItem class is retained by StatusBar
+    // scene infrastructure after removeStatusItem(). Likewise, `isVisible`
+    // doesn't update synchronously. Instead we verify the contract by
+    // injecting the removal closure — StatusItemSlot.replace must invoke it
+    // with the prior item, before assigning the new one.
+
+    func testReplace_invokesRemovalForPriorItem() {
+        let prior = NSStatusBar.system.statusItem(withLength: 10)
+        let newItem = NSStatusBar.system.statusItem(withLength: 20)
+        var slot: NSStatusItem? = prior
+        var removed: [ObjectIdentifier] = []
+
+        StatusItemSlot.replace(&slot, with: newItem, removeFromBar: {
+            removed.append(ObjectIdentifier($0))
+        })
+
+        XCTAssertEqual(removed.count, 1, "removeFromBar should be called exactly once")
+        XCTAssertEqual(removed.first, ObjectIdentifier(prior),
+                       "removeFromBar should be called with the prior item")
+        XCTAssertTrue(slot === newItem, "Slot should reference the new item")
+
+        // Real cleanup — we used a fake removal, so clean up both items ourselves.
+        NSStatusBar.system.removeStatusItem(prior)
+        NSStatusBar.system.removeStatusItem(newItem)
+        slot = nil
+    }
+
+    func testReplace_withNil_invokesRemovalForPrior() {
+        let prior = NSStatusBar.system.statusItem(withLength: 10)
+        var slot: NSStatusItem? = prior
+        var removed: [ObjectIdentifier] = []
+
+        StatusItemSlot.replace(&slot, with: nil, removeFromBar: {
+            removed.append(ObjectIdentifier($0))
+        })
+
+        XCTAssertEqual(removed.count, 1)
+        XCTAssertEqual(removed.first, ObjectIdentifier(prior))
+        XCTAssertNil(slot, "Slot should be nil after replace with nil")
+
+        NSStatusBar.system.removeStatusItem(prior)
+    }
+
+    func testReplace_intoEmptySlot_doesNotInvokeRemoval() {
+        var slot: NSStatusItem? = nil
+        let newItem = NSStatusBar.system.statusItem(withLength: 20)
+        var removeCount = 0
+
+        StatusItemSlot.replace(&slot, with: newItem, removeFromBar: { _ in removeCount += 1 })
+
+        XCTAssertEqual(removeCount, 0, "removeFromBar must not be called when slot is empty")
+        XCTAssertTrue(slot === newItem)
+
+        NSStatusBar.system.removeStatusItem(newItem)
+        slot = nil
+    }
+
+    func testReplace_intoEmptySlot_withNil_doesNotInvokeRemoval() {
+        var slot: NSStatusItem? = nil
+        var removeCount = 0
+
+        StatusItemSlot.replace(&slot, with: nil, removeFromBar: { _ in removeCount += 1 })
+
+        XCTAssertEqual(removeCount, 0)
+        XCTAssertNil(slot)
+    }
+}
