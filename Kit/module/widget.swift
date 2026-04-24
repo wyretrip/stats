@@ -234,6 +234,22 @@ open class WidgetWrapper: NSView, widget_p {
 /// slot removes the prior item from NSStatusBar.system first. Skipping the
 /// removal orphans the prior item as an empty/ghost slot in the menu bar.
 /// All mutations must happen on the main thread (AppKit requirement).
+/// Picks which widget type should be force-activated when a module is enabled
+/// in per-widget mode but no widgets are active (i.e. the user toggled every
+/// widget off, so Store.shared.string("\(module)_widget") is ""). Without
+/// this rescue, the module's readers run but no status item is ever created
+/// — the module is "enabled but invisible".
+internal enum WidgetListRescue {
+    static func rescueWidgetType(
+        active: [widget_t],
+        all: [widget_t],
+        defaultType: widget_t
+    ) -> widget_t? {
+        guard active.isEmpty, !all.isEmpty else { return nil }
+        return all.first(where: { $0 == defaultType }) ?? all.first
+    }
+}
+
 public enum StatusItemSlot {
     /// Replaces `slot` with `new`, removing the prior item from the menu bar
     /// first if one exists. The `removeFromBar` closure is injectable for
@@ -475,10 +491,30 @@ public class MenuBar {
     public func enable() {
         if self.oneView && !self.combinedModules {
             self.setupMenuBarItem(true)
+        } else if !self.oneView && !self.combinedModules {
+            // Per-widget mode: if every widget is inactive (the user toggled
+            // them all off via Settings), no NSStatusItem will be created and
+            // the module is enabled-but-invisible. Force the default widget
+            // type active so the module actually appears.
+            self.rescueEmptyWidgetList()
         }
         self.active = true
         self.widgets.forEach{ $0.enable() }
         self.callback?()
+    }
+
+    private func rescueEmptyWidgetList() {
+        let activeTypes = self.activeWidgets.map { $0.type }
+        let allTypes = self.widgets.map { $0.type }
+        let defaultType = self.widgets.first?.defaultWidget ?? .unknown
+        guard let rescueType = WidgetListRescue.rescueWidgetType(
+            active: activeTypes,
+            all: allTypes,
+            defaultType: defaultType
+        ), let widget = self.widgets.first(where: { $0.type == rescueType }) else {
+            return
+        }
+        widget.isActive = true
     }
     
     public func disable() {

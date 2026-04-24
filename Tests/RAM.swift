@@ -260,3 +260,67 @@ class StatusItemSlotTests: XCTestCase {
         XCTAssertNil(slot)
     }
 }
+
+// MARK: - WidgetListRescue tests
+//
+// Regression tests for the "module enabled but no icon" symptom: in
+// per-widget mode, if the user toggled every widget for a module off,
+// Store.shared.string("\(module)_widget") becomes "" and every SWidget's
+// isActive returns false. MenuBar.enable()'s widgets.forEach { $0.enable() }
+// then becomes a no-op (each SWidget.enable guards on isActive), no status
+// item is created, the module runs invisibly while its readers burn CPU.
+// WidgetListRescue picks which widget type to force-activate to restore
+// visibility.
+
+class WidgetListRescueTests: XCTestCase {
+    func testRescue_nonEmptyActive_returnsNil() {
+        // Rescue is only needed when the active list is empty.
+        let result = WidgetListRescue.rescueWidgetType(
+            active: [.mini],
+            all: [.mini, .lineChart],
+            defaultType: .mini
+        )
+        XCTAssertNil(result)
+    }
+
+    func testRescue_emptyActive_returnsDefault() {
+        // Prefer the module-declared default widget when it exists.
+        let result = WidgetListRescue.rescueWidgetType(
+            active: [],
+            all: [.mini, .lineChart, .barChart],
+            defaultType: .mini
+        )
+        XCTAssertEqual(result, .mini)
+    }
+
+    func testRescue_emptyActive_defaultNotInAll_returnsFirst() {
+        // If the default somehow isn't an available widget, fall back to
+        // the first-ordered widget so the module still shows up.
+        let result = WidgetListRescue.rescueWidgetType(
+            active: [],
+            all: [.lineChart, .barChart],
+            defaultType: .mini
+        )
+        XCTAssertEqual(result, .lineChart)
+    }
+
+    func testRescue_emptyAll_returnsNil() {
+        // A module with no widgets is unrecoverable; nothing to force-activate.
+        let result = WidgetListRescue.rescueWidgetType(
+            active: [],
+            all: [],
+            defaultType: .mini
+        )
+        XCTAssertNil(result)
+    }
+
+    func testRescue_defaultUnknown_fallsBackToFirst() {
+        // Some modules may not declare a meaningful default widget.
+        let result = WidgetListRescue.rescueWidgetType(
+            active: [],
+            all: [.speed, .networkChart],
+            defaultType: .unknown
+        )
+        XCTAssertEqual(result, .speed)
+    }
+}
