@@ -553,10 +553,10 @@ internal class FanView: NSStackView {
         if let fanMode = self.fan.customMode, self.speedState && fanMode != FanMode.automatic {
             SMCHelper.shared.setFanMode(fan.id, mode: fanMode.rawValue)
             self.modeButtons?.setMode(FanMode(rawValue: fanMode.rawValue) ?? .automatic)
-            
-            self.setSpeed(value: Int(self.speed), then: {
+
+            self.setSpeed(value: Int(self.speed), then: { [weak self] in
                 DispatchQueue.main.async {
-                    self.sliderValueField?.textColor = .systemBlue
+                    self?.sliderValueField?.textColor = .systemBlue
                 }
             })
         }
@@ -759,9 +759,9 @@ internal class FanView: NSStackView {
         if state {
             self.slider?.doubleValue = self.speed
             if self.speedState {
-                self.setSpeed(value: Int(self.speed), then: {
+                self.setSpeed(value: Int(self.speed), then: { [weak self] in
                     DispatchQueue.main.async {
-                        self.sliderValueField?.textColor = .systemBlue
+                        self?.sliderValueField?.textColor = .systemBlue
                     }
                 })
             }
@@ -809,11 +809,11 @@ internal class FanView: NSStackView {
         
         self.minBtn?.state = .off
         self.maxBtn?.state = .off
-        
-        self.setSpeed(value: Int(value), then: {
+
+        self.setSpeed(value: Int(value), then: { [weak self] in
             DispatchQueue.main.async {
-                self.slider?.intValue = Int32(value)
-                self.sliderValueField?.textColor = .systemBlue
+                self?.slider?.intValue = Int32(value)
+                self?.sliderValueField?.textColor = .systemBlue
             }
         })
         
@@ -850,9 +850,9 @@ internal class FanView: NSStackView {
                     SMCHelper.shared.setFanMode(self.fan.id, mode: mode.rawValue)
                     self.modeButtons?.setMode(mode)
                     if !mode.isAutomatic {
-                        self.setSpeed(value: speed, then: {
+                        self.setSpeed(value: speed, then: { [weak self] in
                             DispatchQueue.main.async {
-                                self.sliderValueField?.textColor = .systemBlue
+                                self?.sliderValueField?.textColor = .systemBlue
                             }
                         })
                     }
@@ -863,9 +863,9 @@ internal class FanView: NSStackView {
         }
         
         if let value = self.fan.customSpeed, !self.fan.mode.isAutomatic {
-            self.setSpeed(value: value, then: {
+            self.setSpeed(value: value, then: { [weak self] in
                 DispatchQueue.main.async {
-                    self.sliderValueField?.textColor = .systemBlue
+                    self?.sliderValueField?.textColor = .systemBlue
                 }
             })
         }
