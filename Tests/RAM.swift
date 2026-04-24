@@ -11,6 +11,7 @@
 
 import XCTest
 import RAM
+@testable import Kit
 
 class RAM: XCTestCase {
     func testProcessReader_parseProcess() throws {
@@ -77,5 +78,60 @@ class RAM: XCTestCase {
         XCTAssertEqual(process.pid, 0)
         XCTAssertEqual(process.name, "Safari")
         XCTAssertEqual(process.usage, 658 * Double(1000 * 1000))
+    }
+}
+
+// MARK: - Repeater lifecycle tests
+//
+// Regression tests for a libdispatch API-misuse bug in Kit/plugins/Repeater.swift:
+// a Repeater that is released while its DispatchSourceTimer is still suspended
+// (never started, or started then paused) crashes the process with
+// "BUG IN CLIENT OF LIBDISPATCH: Over-release of a suspended object" because
+// libdispatch requires a suspended source to be resumed before release, and
+// Repeater.deinit called cancel() + start() which (per dispatch_source semantics)
+// does NOT decrement the suspend count on a cancelled source.
+
+class RepeaterTests: XCTestCase {
+    func testDeinit_repeaterNeverStarted_doesNotCrash() {
+        // A Repeater that is constructed but never started is in .paused state
+        // with a suspended underlying timer. Releasing it must not crash.
+        autoreleasepool {
+            _ = Repeater(seconds: 1, callback: {})
+        }
+        XCTAssertTrue(true, "Process survived release of never-started Repeater")
+    }
+
+    func testDeinit_repeaterPausedAfterStart_doesNotCrash() {
+        // A Repeater that has been started and then paused is back in .paused
+        // state with a suspended timer. Releasing it must not crash.
+        autoreleasepool {
+            let r = Repeater(seconds: 1, callback: {})
+            r.start()
+            r.pause()
+        }
+        XCTAssertTrue(true, "Process survived release of started-then-paused Repeater")
+    }
+
+    func testDeinit_repeaterRunning_doesNotCrash() {
+        // Baseline: a running Repeater (resumed timer, suspend count 0) already
+        // releases cleanly under the old code. Guards against regression.
+        autoreleasepool {
+            let r = Repeater(seconds: 1, callback: {})
+            r.start()
+        }
+        XCTAssertTrue(true, "Process survived release of running Repeater")
+    }
+
+    func testDeinit_stressManyPausedRepeaters_doesNotCrash() {
+        // Stress: a large fan-out of suspended-at-deinit Repeaters increases
+        // the likelihood of hitting any latent libdispatch race on release.
+        autoreleasepool {
+            for _ in 0..<1_000 {
+                let r = Repeater(seconds: 1, callback: {})
+                r.start()
+                r.pause()
+            }
+        }
+        XCTAssertTrue(true, "Process survived stress-release of 1000 paused Repeaters")
     }
 }
