@@ -164,13 +164,17 @@ internal class CapacityReader: Reader<Disks> {
         guard self.SMART else { return nil }
         
         var disk = IOServiceGetMatchingService(kIOMasterPortDefault, IOBSDNameMatching(kIOMasterPortDefault, 0, BSDName.cString(using: .utf8)))
-        guard disk != kIOReturnSuccess else { return nil }
+        // `disk` is an io_service_t (mach port); its sentinel is MACH_PORT_NULL
+        // (0). The previous code compared against kIOReturnSuccess, which is a
+        // kern_return_t also equal to 0, so the check accidentally worked but
+        // muddled the intent and typed reader confused.
+        guard disk != 0 else { return nil }
         defer { IOObjectRelease(disk) }
-        
+
         var parent = disk
         while IOObjectConformsTo(disk, kIOBlockStorageDeviceClass) == 0 {
             let error = IORegistryEntryGetParentEntry(disk, kIOServicePlane, &parent)
-            if error != kIOReturnSuccess || parent == kIOReturnSuccess { return nil }
+            if error != kIOReturnSuccess || parent == 0 { return nil }
             disk = parent
         }
         

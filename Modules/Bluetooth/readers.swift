@@ -32,6 +32,14 @@ private struct ioDevice {
 }
 
 internal class DevicesReader: Reader<[BLEDevice]>, CBCentralManagerDelegate, CBPeripheralDelegate {
+    /// Decodes a BLE Battery Service characteristic value (a single-byte
+    /// percentage) safely from arbitrary incoming Data. Returns nil if the
+    /// data is nil or empty — previously, `characteristic.value?[0]` trapped
+    /// on an empty Data() because Data's subscript preconditions the index.
+    internal static func batteryLevel(from data: Data?) -> UInt8? {
+        return data?.first
+    }
+
     private var devices: [BLEDevice] = []
     private var devicesToRemove: [UUID] = []
     private var manager: CBCentralManager!
@@ -374,7 +382,7 @@ internal class DevicesReader: Reader<[BLEDevice]>, CBCentralManagerDelegate, CBP
             return
         }
         
-        if let batteryLevel = characteristic.value?[0] {
+        if let batteryLevel = DevicesReader.batteryLevel(from: characteristic.value) {
             self.bleLevels[peripheral.identifier] = KeyValue_t(key: "battery", value: "\(batteryLevel)")
         }
     }

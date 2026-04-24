@@ -516,9 +516,24 @@ public class FrequencyReader: Reader<CPU_Frequency> {
         return (sample, Date().timeIntervalSince1970)
     }
     
+    /// Defensively extracts the IOReportChannels array from an IOReport
+    /// payload dictionary. Returns nil on any schema mismatch (a new SoC or
+    /// macOS release can change the payload shape). Exposed for testing.
+    internal static func parseIOReportChannels(data: CFDictionary) -> CFArray? {
+        // Swift's automatic CF<->Foundation bridging makes `as? CFArray`
+        // always-succeed, so we validate the NSArray-typed form and rely on
+        // toll-free bridging when returning.
+        guard let dict = data as? [String: Any],
+              let items = dict["IOReportChannels"] as? NSArray else {
+            return nil
+        }
+        return items as CFArray
+    }
+
     private func collectIOSamples(data: CFDictionary) -> [IOSample] {
-        let dict = data as! [String: Any]
-        let items = dict["IOReportChannels"] as! CFArray
+        guard let items = FrequencyReader.parseIOReportChannels(data: data) else {
+            return []
+        }
         let itemSize = CFArrayGetCount(items)
         
         var samples = [IOSample]()

@@ -324,3 +324,70 @@ class WidgetListRescueTests: XCTestCase {
         XCTAssertEqual(result, .speed)
     }
 }
+
+// MARK: - Force-unwrap repair tests
+//
+// Regression tests for several as!/[0]/! force-unwraps that trapped on
+// inputs users can reach in practice (empty Bluetooth characteristic data,
+// IOReport schemas drifting across macOS versions). Each fix is covered by
+// extracting the unsafe decoding into a pure function and testing its
+// defensive behavior.
+
+@testable import Bluetooth
+@testable import CPU
+
+class BluetoothBatteryDecodeTests: XCTestCase {
+    func testBatteryLevel_fromEmptyData_returnsNil() {
+        // Previously characteristic.value?[0] trapped on Data() (non-nil but
+        // empty) because Data's subscript has a precondition on the index.
+        XCTAssertNil(DevicesReader.batteryLevel(from: Data()))
+    }
+
+    func testBatteryLevel_fromNil_returnsNil() {
+        XCTAssertNil(DevicesReader.batteryLevel(from: nil))
+    }
+
+    func testBatteryLevel_fromSingleByte_returnsThatByte() {
+        XCTAssertEqual(DevicesReader.batteryLevel(from: Data([0x5A])), 0x5A)
+    }
+
+    func testBatteryLevel_fromMultiByte_returnsFirstByte() {
+        // Bluetooth battery-service characteristics are single-byte percent;
+        // if a device ever returns a wider payload, we want to decode the
+        // first byte rather than drop the entire update.
+        XCTAssertEqual(DevicesReader.batteryLevel(from: Data([0x42, 0x00, 0xFF])), 0x42)
+    }
+}
+
+class CPUIOReportDecodeTests: XCTestCase {
+    // Historically the IOReport decode force-cast `data as! [String: Any]`
+    // and `dict["IOReportChannels"] as! CFArray`. An unexpected schema from
+    // a new SoC/macOS combination would crash every FrequencyReader tick.
+    // The defensive decode returns nil on bad input instead.
+
+    func testParseChannels_onEmptyDictionary_returnsNil() {
+        let empty = [:] as CFDictionary
+        XCTAssertNil(FrequencyReader.parseIOReportChannels(data: empty))
+    }
+
+    func testParseChannels_onMissingChannelsKey_returnsNil() {
+        let wrong: [String: Any] = ["NotIOReportChannels": "oops"]
+        XCTAssertNil(FrequencyReader.parseIOReportChannels(data: wrong as CFDictionary))
+    }
+
+    func testParseChannels_onNonArrayChannels_returnsNil() {
+        let wrong: [String: Any] = ["IOReportChannels": "not an array"]
+        XCTAssertNil(FrequencyReader.parseIOReportChannels(data: wrong as CFDictionary))
+    }
+
+    func testParseChannels_onValidDictionary_returnsArray() {
+        // Shape matches what IOReportCreateSamplesDelta returns in practice.
+        let channels: [[String: Any]] = [["LegendChannel": "cpu"]]
+        let payload: [String: Any] = ["IOReportChannels": channels]
+        let result = FrequencyReader.parseIOReportChannels(data: payload as CFDictionary)
+        XCTAssertNotNil(result)
+        if let arr = result {
+            XCTAssertEqual(CFArrayGetCount(arr), 1)
+        }
+    }
+}
