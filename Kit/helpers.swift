@@ -905,11 +905,18 @@ public class SettingsContainerView: NSStackView {
 
 public class SMCHelper {
     public static let shared = SMCHelper()
-    
+
     public var isInstalled: Bool {
         syncShell("ls /Library/PrivilegedHelperTools/").contains("eu.exelban.Stats.SMC.Helper")
     }
-    
+
+    // Resolves the path to the bundled `smc` binary. Injectable for tests
+    // that need to simulate a bundle where the binary is missing (e.g. an
+    // interrupted self-update or a CI build without the SMC target).
+    internal var resolveSMCPath: () -> String? = {
+        Bundle.main.path(forResource: "smc", ofType: nil)
+    }
+
     private var connection: NSXPCConnection? = nil
     
     public func setFanSpeed(_ id: Int, speed: Int) {
@@ -1037,8 +1044,18 @@ public class SMCHelper {
             return nil
         }
         
-        service.setSMCPath(Bundle.main.path(forResource: "smc", ofType: nil)!)
-        
+        // A missing `smc` resource is recoverable (the XPC fan-control path
+        // is simply unavailable). Force-unwrapping here historically crashed
+        // the app during startup — applicationDidFinishLaunching calls
+        // SMCHelper.shared.checkForUpdate() before icon(), so a nil path
+        // manifested as "running process, no menu-bar icon."
+        guard let smcPath = self.resolveSMCPath() else {
+            NSLog("SMC binary not found in app bundle — helper unavailable")
+            completion?(false)
+            return nil
+        }
+        service.setSMCPath(smcPath)
+
         return service
     }
     

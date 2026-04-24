@@ -135,3 +135,50 @@ class RepeaterTests: XCTestCase {
         XCTAssertTrue(true, "Process survived stress-release of 1000 paused Repeaters")
     }
 }
+
+// MARK: - SMCHelper path-resolution tests
+
+class SMCHelperTests: XCTestCase {
+    // Regression test for a force-unwrap in SMCHelper.helper(_:) at
+    // Kit/helpers.swift that crashed the app during startup when the bundled
+    // `smc` binary was missing — a scenario reachable via a partial self-update
+    // or any bundle-integrity failure. Because
+    // AppDelegate.applicationDidFinishLaunching invokes
+    // SMCHelper.shared.checkForUpdate() BEFORE the status-item creation in
+    // icon(), a nil path from Bundle.main.path(forResource: "smc", ofType: nil)
+    // manifested as "the app is running but no menu-bar icon appears"
+    // (actually: the process crashed before reaching icon()).
+
+    func testHelper_gracefullyHandlesMissingSMCBinary() {
+        let original = SMCHelper.shared.resolveSMCPath
+        SMCHelper.shared.resolveSMCPath = { nil }
+        defer { SMCHelper.shared.resolveSMCPath = original }
+
+        // setFanSpeed -> helper(_:) internally. Before the fix, the nil path
+        // triggers a force-unwrap crash inside helper(_:). After the fix,
+        // helper(_:) returns nil and setFanSpeed becomes a safe no-op.
+        SMCHelper.shared.setFanSpeed(0, speed: 100)
+
+        XCTAssertTrue(true, "App survived setFanSpeed with missing smc binary in bundle")
+    }
+
+    func testHelper_gracefullyHandlesMissingSMCBinary_onFanMode() {
+        let original = SMCHelper.shared.resolveSMCPath
+        SMCHelper.shared.resolveSMCPath = { nil }
+        defer { SMCHelper.shared.resolveSMCPath = original }
+
+        SMCHelper.shared.setFanMode(0, mode: 0)
+
+        XCTAssertTrue(true, "App survived setFanMode with missing smc binary in bundle")
+    }
+
+    func testHelper_gracefullyHandlesMissingSMCBinary_onResetFanControl() {
+        let original = SMCHelper.shared.resolveSMCPath
+        SMCHelper.shared.resolveSMCPath = { nil }
+        defer { SMCHelper.shared.resolveSMCPath = original }
+
+        SMCHelper.shared.resetFanControl()
+
+        XCTAssertTrue(true, "App survived resetFanControl with missing smc binary in bundle")
+    }
+}
