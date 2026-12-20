@@ -109,7 +109,7 @@ class RepeaterTests: XCTestCase {
         }
         XCTAssertTrue(true, "Process survived release of never-started Repeater")
     }
-
+    
     func testDeinit_repeaterPausedAfterStart_doesNotCrash() {
         // A Repeater that has been started and then paused is back in .paused
         // state with a suspended timer. Releasing it must not crash.
@@ -120,7 +120,7 @@ class RepeaterTests: XCTestCase {
         }
         XCTAssertTrue(true, "Process survived release of started-then-paused Repeater")
     }
-
+    
     func testDeinit_repeaterRunning_doesNotCrash() {
         // Baseline: a running Repeater (resumed timer, suspend count 0) already
         // releases cleanly under the old code. Guards against regression.
@@ -130,7 +130,7 @@ class RepeaterTests: XCTestCase {
         }
         XCTAssertTrue(true, "Process survived release of running Repeater")
     }
-
+    
     func testDeinit_stressManyPausedRepeaters_doesNotCrash() {
         // Stress: a large fan-out of suspended-at-deinit Repeaters increases
         // the likelihood of hitting any latent libdispatch race on release.
@@ -157,37 +157,37 @@ class SMCHelperTests: XCTestCase {
     // icon(), a nil path from Bundle.main.path(forResource: "smc", ofType: nil)
     // manifested as "the app is running but no menu-bar icon appears"
     // (actually: the process crashed before reaching icon()).
-
+    
     func testHelper_gracefullyHandlesMissingSMCBinary() {
         let original = SMCHelper.shared.resolveSMCPath
         SMCHelper.shared.resolveSMCPath = { nil }
         defer { SMCHelper.shared.resolveSMCPath = original }
-
+        
         // setFanSpeed -> helper(_:) internally. Before the fix, the nil path
         // triggers a force-unwrap crash inside helper(_:). After the fix,
         // helper(_:) returns nil and setFanSpeed becomes a safe no-op.
         SMCHelper.shared.setFanSpeed(0, speed: 100)
-
+        
         XCTAssertTrue(true, "App survived setFanSpeed with missing smc binary in bundle")
     }
-
+    
     func testHelper_gracefullyHandlesMissingSMCBinary_onFanMode() {
         let original = SMCHelper.shared.resolveSMCPath
         SMCHelper.shared.resolveSMCPath = { nil }
         defer { SMCHelper.shared.resolveSMCPath = original }
-
+        
         SMCHelper.shared.setFanMode(0, mode: 0)
-
+        
         XCTAssertTrue(true, "App survived setFanMode with missing smc binary in bundle")
     }
-
+    
     func testHelper_gracefullyHandlesMissingSMCBinary_onResetFanControl() {
         let original = SMCHelper.shared.resolveSMCPath
         SMCHelper.shared.resolveSMCPath = { nil }
         defer { SMCHelper.shared.resolveSMCPath = original }
-
+        
         SMCHelper.shared.resetFanControl()
-
+        
         XCTAssertTrue(true, "App survived resetFanControl with missing smc binary in bundle")
     }
 }
@@ -207,64 +207,64 @@ class StatusItemSlotTests: XCTestCase {
     // doesn't update synchronously. Instead we verify the contract by
     // injecting the removal closure — StatusItemSlot.replace must invoke it
     // with the prior item, before assigning the new one.
-
+    
     func testReplace_invokesRemovalForPriorItem() {
         let prior = NSStatusBar.system.statusItem(withLength: 10)
         let newItem = NSStatusBar.system.statusItem(withLength: 20)
         var slot: NSStatusItem? = prior
         var removed: [ObjectIdentifier] = []
-
+        
         StatusItemSlot.replace(&slot, with: newItem, removeFromBar: {
             removed.append(ObjectIdentifier($0))
         })
-
+        
         XCTAssertEqual(removed.count, 1, "removeFromBar should be called exactly once")
         XCTAssertEqual(removed.first, ObjectIdentifier(prior),
                        "removeFromBar should be called with the prior item")
         XCTAssertTrue(slot === newItem, "Slot should reference the new item")
-
+        
         // Real cleanup — we used a fake removal, so clean up both items ourselves.
         NSStatusBar.system.removeStatusItem(prior)
         NSStatusBar.system.removeStatusItem(newItem)
         slot = nil
     }
-
+    
     func testReplace_withNil_invokesRemovalForPrior() {
         let prior = NSStatusBar.system.statusItem(withLength: 10)
         var slot: NSStatusItem? = prior
         var removed: [ObjectIdentifier] = []
-
+        
         StatusItemSlot.replace(&slot, with: nil, removeFromBar: {
             removed.append(ObjectIdentifier($0))
         })
-
+        
         XCTAssertEqual(removed.count, 1)
         XCTAssertEqual(removed.first, ObjectIdentifier(prior))
         XCTAssertNil(slot, "Slot should be nil after replace with nil")
-
+        
         NSStatusBar.system.removeStatusItem(prior)
     }
-
+    
     func testReplace_intoEmptySlot_doesNotInvokeRemoval() {
         var slot: NSStatusItem? = nil
         let newItem = NSStatusBar.system.statusItem(withLength: 20)
         var removeCount = 0
-
+        
         StatusItemSlot.replace(&slot, with: newItem, removeFromBar: { _ in removeCount += 1 })
-
+        
         XCTAssertEqual(removeCount, 0, "removeFromBar must not be called when slot is empty")
         XCTAssertTrue(slot === newItem)
-
+        
         NSStatusBar.system.removeStatusItem(newItem)
         slot = nil
     }
-
+    
     func testReplace_intoEmptySlot_withNil_doesNotInvokeRemoval() {
         var slot: NSStatusItem? = nil
         var removeCount = 0
-
+        
         StatusItemSlot.replace(&slot, with: nil, removeFromBar: { _ in removeCount += 1 })
-
+        
         XCTAssertEqual(removeCount, 0)
         XCTAssertNil(slot)
     }
@@ -291,7 +291,7 @@ class WidgetListRescueTests: XCTestCase {
         )
         XCTAssertNil(result)
     }
-
+    
     func testRescue_emptyActive_returnsDefault() {
         // Prefer the module-declared default widget when it exists.
         let result = WidgetListRescue.rescueWidgetType(
@@ -301,7 +301,7 @@ class WidgetListRescueTests: XCTestCase {
         )
         XCTAssertEqual(result, .mini)
     }
-
+    
     func testRescue_emptyActive_defaultNotInAll_returnsFirst() {
         // If the default somehow isn't an available widget, fall back to
         // the first-ordered widget so the module still shows up.
@@ -312,7 +312,7 @@ class WidgetListRescueTests: XCTestCase {
         )
         XCTAssertEqual(result, .lineChart)
     }
-
+    
     func testRescue_emptyAll_returnsNil() {
         // A module with no widgets is unrecoverable; nothing to force-activate.
         let result = WidgetListRescue.rescueWidgetType(
@@ -322,7 +322,7 @@ class WidgetListRescueTests: XCTestCase {
         )
         XCTAssertNil(result)
     }
-
+    
     func testRescue_defaultUnknown_fallsBackToFirst() {
         // Some modules may not declare a meaningful default widget.
         let result = WidgetListRescue.rescueWidgetType(

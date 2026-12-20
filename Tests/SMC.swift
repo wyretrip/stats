@@ -699,6 +699,9 @@ class HelperClientFixture {
     let plistName = "test.helper.plist"
     var connection: FakeHelperClientConnection? = FakeHelperClientConnection()
     var useModernService = true
+    // Mirrors SMCHelper.resolveSMCPath (fork addition that guards against a
+    // missing bundled smc binary); the harness compiles helper() verbatim.
+    var resolveSMCPath: () -> String? = { "/mock/smc" }
     func helperConnection() -> FakeHelperClientConnection? { self.connection }
     func install(completion: @escaping (SMCHelperInstallState) -> Void) {
         FakeHelperEnvironment.current.events.append("install")

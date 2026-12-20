@@ -344,7 +344,7 @@ extension AppDelegate {
                 self.menuBarItem?.autosaveName = "Stats"
             })
             self.menuBarItem?.button?.addSubview(AppIcon())
-
+            
             self.menuBarItem?.button?.target = self
             self.menuBarItem?.button?.action = #selector(self.openSettings)
             self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])

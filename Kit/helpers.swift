@@ -1071,14 +1071,14 @@ public class SMCHelper {
     private var legacyIsInstalled: Bool {
         syncShell("ls /Library/PrivilegedHelperTools/").contains(self.id)
     }
-
+    
     // Resolves the path to the bundled `smc` binary. Injectable for tests
     // that need to simulate a bundle where the binary is missing (e.g. an
     // interrupted self-update or a CI build without the SMC target).
     internal var resolveSMCPath: () -> String? = {
         Bundle.main.path(forResource: "smc", ofType: nil)
     }
-
+    
     private var connection: NSXPCConnection? = nil
     
     public func setFanSpeed(_ id: Int, speed: Int) {
@@ -1300,7 +1300,7 @@ public class SMCHelper {
             return nil
         }
         service.setSMCPath(smcPath)
-
+        
         return service
     }
     

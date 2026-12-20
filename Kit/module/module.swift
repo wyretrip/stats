@@ -30,13 +30,13 @@ public struct module_c {
             // previous force-unwrap left a bare trap with no diagnostic.
             fatalError("failed to load module config.plist at \(path)")
         }
-
+        
         if let name = dict["Name"] as? String {
             self.name = name
         } else {
             fatalError("failed to initialize module at \(path): Name is missing")
         }
-
+        
         if let state = dict["State"] as? Bool {
             self.defaultState = state
         }
@@ -46,11 +46,11 @@ public struct module_c {
         if self.icon == nil, let symbol = dict["AlternativeSymbol"] as? String {
             self.icon = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         }
-
+        
         if let widgetsDict = dict["Widgets"] as? NSDictionary {
             var list: [String: Int] = [:]
             self.widgetsConfig = widgetsDict
-
+            
             for widgetName in widgetsDict.allKeys {
                 // Previously every downcast was forced (`as! String`,
                 // `as! NSDictionary`, `as! Bool`). A partially-corrupt
@@ -69,10 +69,10 @@ public struct module_c {
                 if let o = widgetDict["Order"] as? Int {
                     order = o
                 }
-
+                
                 list[widgetKey] = order
             }
-
+            
             self.availableWidgets = list.sorted(by: { $0.1 < $1.1 }).map{ (widget_t(rawValue: $0.key) ?? .unknown) }
         }
         

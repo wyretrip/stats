@@ -877,7 +877,7 @@ internal class FanView: NSStackView {
         
         self.minBtn?.state = .off
         self.maxBtn?.state = .off
-
+        
         self.setSpeed(value: Int(value), then: { [weak self] in
             DispatchQueue.main.async {
                 self?.slider?.intValue = Int32(value)

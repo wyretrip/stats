@@ -374,11 +374,11 @@ public class SWidget {
                 self.menuBarItem?.button?.addSubview(self.item)
                 self.menuBarItem?.button?.image = NSImage()
                 self.menuBarItem?.button?.toolTip = "\(localizedString(self.module)): \(self.type.name())"
-
+                
                 if let item = self.menuBarItem, !item.isVisible {
                     self.menuBarItem?.isVisible = true
                 }
-
+                
                 self.menuBarItem?.button?.target = self
                 self.menuBarItem?.button?.action = #selector(self.togglePopup)
                 self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
@@ -506,7 +506,7 @@ public class MenuBar {
         self.widgets.forEach{ $0.enable() }
         self.callback?()
     }
-
+    
     private func rescueEmptyWidgetList() {
         let activeTypes = self.activeWidgets.map { $0.type }
         let allTypes = self.widgets.map { $0.type }
@@ -553,7 +553,7 @@ public class MenuBar {
                 self.menuBarItem?.button?.target = self
                 self.menuBarItem?.button?.action = #selector(self.togglePopup)
                 self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
-
+                
                 self.recalculateWidth()
             } else if self.menuBarItem != nil {
                 saveNSStatusItemPosition(id: self.moduleName)
