@@ -279,20 +279,22 @@ extension AppDelegate {
     
     internal func icon() {
         if self.pauseState {
-            self.menuBarItem = NSStatusBar.system.statusItem(withLength: AppIcon.size.width)
+            // Release any prior paused-state icon first so we don't orphan it
+            // as an empty slot in the menu bar (see Kit's StatusItemSlot).
+            StatusItemSlot.replace(
+                &self.menuBarItem,
+                with: NSStatusBar.system.statusItem(withLength: AppIcon.size.width)
+            )
             DispatchQueue.main.async(execute: {
                 self.menuBarItem?.autosaveName = "Stats"
             })
             self.menuBarItem?.button?.addSubview(AppIcon())
-            
+
             self.menuBarItem?.button?.target = self
             self.menuBarItem?.button?.action = #selector(self.openSettings)
             self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         } else {
-            if let item = self.menuBarItem {
-                NSStatusBar.system.removeStatusItem(item)
-            }
-            self.menuBarItem = nil
+            StatusItemSlot.replace(&self.menuBarItem, with: nil)
         }
     }
     

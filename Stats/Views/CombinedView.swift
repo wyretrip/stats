@@ -69,7 +69,12 @@ internal class CombinedView: NSObject, NSGestureRecognizerDelegate {
     }
     
     public func enable() {
-        self.menuBarItem = NSStatusBar.system.statusItem(withLength: 0)
+        // Release any prior item first so we don't orphan it as an empty
+        // slot in the menu bar (see Kit's StatusItemSlot).
+        StatusItemSlot.replace(
+            &self.menuBarItem,
+            with: NSStatusBar.system.statusItem(withLength: 0)
+        )
         DispatchQueue.main.async(execute: {
             self.menuBarItem?.autosaveName = "CombinedModules"
         })

@@ -23,14 +23,18 @@ public struct module_c {
     public var hasPreview: Bool { self.previewConfig["enabled"] as? Bool ?? false }
     
     init(in path: String) {
-        let dict: NSDictionary = NSDictionary(contentsOfFile: path)!
-        
+        guard let dict: NSDictionary = NSDictionary(contentsOfFile: path) else {
+            // Name the offending file so crash logs are actionable — the
+            // previous force-unwrap left a bare trap with no diagnostic.
+            fatalError("failed to load module config.plist at \(path)")
+        }
+
         if let name = dict["Name"] as? String {
             self.name = name
         } else {
-            fatalError("failed to initialize module, name is missing")
+            fatalError("failed to initialize module at \(path): Name is missing")
         }
-        
+
         if let state = dict["State"] as? Bool {
             self.defaultState = state
         }
@@ -40,26 +44,33 @@ public struct module_c {
         if self.icon == nil, let symbol = dict["AlternativeSymbol"] as? String {
             self.icon = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         }
-        
+
         if let widgetsDict = dict["Widgets"] as? NSDictionary {
             var list: [String: Int] = [:]
             self.widgetsConfig = widgetsDict
-            
+
             for widgetName in widgetsDict.allKeys {
-                if let widget = widget_t(rawValue: widgetName as! String) {
-                    let widgetDict = widgetsDict[widgetName as! String] as! NSDictionary
-                    if widgetDict["Default"] as! Bool {
-                        self.defaultWidget = widget
-                    }
-                    var order = 0
-                    if let o = widgetDict["Order"] as? Int {
-                        order = o
-                    }
-                    
-                    list[widgetName as! String] = order
+                // Previously every downcast was forced (`as! String`,
+                // `as! NSDictionary`, `as! Bool`). A partially-corrupt
+                // Widgets dictionary — e.g. an incomplete update — would
+                // trap the whole app on module load. We now skip malformed
+                // entries instead, letting well-formed ones load normally.
+                guard let widgetKey = widgetName as? String,
+                      let widget = widget_t(rawValue: widgetKey),
+                      let widgetDict = widgetsDict[widgetKey] as? NSDictionary else {
+                    continue
                 }
+                if (widgetDict["Default"] as? Bool) == true {
+                    self.defaultWidget = widget
+                }
+                var order = 0
+                if let o = widgetDict["Order"] as? Int {
+                    order = o
+                }
+
+                list[widgetKey] = order
             }
-            
+
             self.availableWidgets = list.sorted(by: { $0.1 < $1.1 }).map{ (widget_t(rawValue: $0.key) ?? .unknown) }
         }
         
@@ -88,7 +99,18 @@ open class Module {
         get { Store.shared.int(key: "\(self.name)_position", defaultValue: 0) }
         set { Store.shared.set(key: "\(self.name)_position", value: newValue) }
     }
-    public var userDefaults: UserDefaults? = UserDefaults(suiteName: "\(Bundle.main.object(forInfoDictionaryKey: "TeamId") as! String).eu.exelban.Stats.widgets")
+    // Shared App Group defaults with the WidgetsExtension. The suite name
+    // requires the main-app TeamId from Info.plist. A missing/malformed
+    // TeamId (dev builds, unsigned CI builds, botched bundles) used to crash
+    // EVERY Module at construction — before AppDelegate even ran. Now we
+    // degrade to nil and the per-widget data sharing silently disables.
+    public var userDefaults: UserDefaults? = {
+        guard let teamId = Bundle.main.object(forInfoDictionaryKey: "TeamId") as? String else {
+            NSLog("Stats: TeamId missing from Info.plist — widgets shared defaults disabled")
+            return nil
+        }
+        return UserDefaults(suiteName: "\(teamId).eu.exelban.Stats.widgets")
+    }()
     
     public var popupKeyboardShortcut: [UInt16] { self.popupView?.keyboardShortcut ?? [] }
     

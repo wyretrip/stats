@@ -28,8 +28,17 @@ internal class Repeater {
     }
     
     deinit {
+        // DispatchSourceTimer must be resumed before release, or libdispatch
+        // raises "BUG IN CLIENT OF LIBDISPATCH: Over-release of a suspended
+        // object" — reliably on macOS 10.15–12, intermittently later. The
+        // previous sequence (cancel() then start()) relied on resume() working
+        // after cancel(), which is documented as undefined behavior and does
+        // not decrement the suspend count on older OS versions.
+        if self.state == .paused {
+            self.timer.resume()
+            self.state = .running
+        }
         self.timer.cancel()
-        self.start()
     }
     
     private func setupTimer(_ interval: Int) {
