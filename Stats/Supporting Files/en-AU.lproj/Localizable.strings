@@ -50,16 +50,14 @@
 "Characters" = "Character";
 "Short" = "Short";
 "Long" = "Long";
-"Statistics" = "Statistics";
 "Max" = "Max";
 "Min" = "Min";
 "Reset" = "Reset";
 "Alignment" = "Alignment";
 "Left alignment" = "Left";
-"Center alignment" = "Center";
+"Center alignment" = "Centre";
 "Right alignment" = "Right";
 "Dashboard" = "Dashboard";
-"Enabled" = "Enabled";
 "Disabled" = "Disabled";
 "Silent" = "Silent";
 "Units" = "Units";
@@ -70,7 +68,6 @@
 "Cube" = "Cube";
 "Logarithmic" = "Logarithmic";
 "Fixed scale" = "Fixed";
-"Cores" = "Cores";
 "Core" = "Core";
 "Settings" = "Settings";
 "Name" = "Name";
@@ -83,8 +80,6 @@
 "2 minutes" = "2 minutes";
 "3 minutes" = "3 minutes";
 "10 minutes" = "10 minutes";
-"Import" = "Import";
-"Export" = "Export";
 "Separator" = "Separator";
 "Read" = "Read";
 "Write" = "Write";
@@ -93,6 +88,10 @@
 "Run" = "Run";
 "Stop" = "Stop";
 "Uninstall" = "Uninstall";
+"Uninstalling…" = "Uninstalling…";
+"Could not confirm automatic fan control" = "Could not confirm automatic fan control";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Fans may still be in manual mode. Remove the fan helper anyway?";
+"Could not uninstall fan helper" = "Could not uninstall fan helper";
 "1 sec" = "1 sec";
 "2 sec" = "2 sec";
 "3 sec" = "3 sec";
@@ -101,6 +100,8 @@
 "15 sec" = "15 sec";
 "30 sec" = "30 sec";
 "60 sec" = "60 sec";
+"Eject" = "Eject";
+"Enable" = "Enable";
 
 // Setup
 "Stats Setup" = "Stats Setup";
@@ -112,6 +113,12 @@
 "Finish setup" = "Finish setup";
 "Welcome to Stats" = "Welcome to Stats";
 "welcome_message" = "Thanks for using Stats, a free open source macOS system monitor for your menu bar.";
+"Select preset" = "Select preset";
+"select_preset_message" = "Choose a starting set of modules. You can customise everything later in the Settings.";
+"Default" = "Default";
+"Basic" = "Basic";
+"Recommended" = "Recommended";
+"Extended" = "Extended";
 "Start the application automatically when starting your Mac" = "Start the application automatically when starting your Mac";
 "Do not start the application automatically when starting your Mac" = "Do not start the application automatically when starting your Mac";
 "Do everything silently in the background (recommended)" = "Do everything silently in the background (recommended)";
@@ -120,9 +127,6 @@
 "Check for a new version every week (once a week)" = "Check for a new version every week (once a week)";
 "Check for a new version every month (once a month)" = "Check for a new version every month (once a month)";
 "Never check for updates (not recommended)" = "Never check for updates (not recommended)";
-"Anonymous telemetry for better development decisions" = "Anonymous telemetry for better development decisions";
-"Share anonymous telemetry data" = "Share anonymous telemetry data";
-"Do not share anonymous telemetry data" = "Do not share anonymous telemetry data";
 "The configuration is completed" = "The configuration is completed";
 "finish_setup_message" = "Everything is set up! \n The Stats is an open source tool, it's free and always will be. \n If you enjoy it you can support a project, it's always appreciated!";
 
@@ -132,6 +136,7 @@
 "Successfully updated" = "Successfully updated";
 "Stats was updated to v" = "Stats was updated to v%0";
 "Reset settings text" = "All application settings will be reset and the application will be restarted. Are you sure you want to do this?";
+"Deregister text" = "The machine will be deregistered from System Stats and you will be logged out. Are you sure you want to do this?";
 "Support text" = "Thank you for using Stats!\n\n Maintaining and improving this open-source project takes time and resources. Your support helps us continue to provide a free and reliable application for everyone.\n\nIf you find Stats helpful, please consider making a contribution. Every little bit helps!";
 
 // Settings
@@ -144,9 +149,11 @@
 "No notifications available in this module" = "No notifications available in this module";
 "Open Calendar" = "Open Calendar";
 "Toggle the module" = "Toggle the module";
+"Preview is unavailable while module is disabled." = "Preview is unavailable while module is disabled.";
+"Open System Stats" = "Open System Stats";
+"Close module settings" = "Close module settings";
 
 // Application settings
-"Update application" = "Update application";
 "Check for updates" = "Check for updates";
 "At start" = "At start";
 "Once per day" = "Once per day";
@@ -163,11 +170,18 @@
 "Pause the Stats" = "Pause the Stats";
 "Resume the Stats" = "Resume the Stats";
 "Combined modules" = "Combined modules";
+"App icon" = "App icon";
+"Mini bars" = "Mini bars";
+"Concentric rings" = "Concentric rings";
+"Arc dial" = "Arc dial";
+"Menu bar" = "Menu bar";
+"Alternate details on click" = "Alternate details on click";
+"Hold Option or Shift, or both." = "Hold Option or Shift, or both.";
 "Combined details" = "Combined details";
 "Spacing" = "Spacing";
-"Share anonymous telemetry" = "Share anonymous telemetry";
 "Choose file" = "Choose file";
 "Stress tests" = "Stress tests";
+"Keep the menubar items position" = "Keep the menubar items position";
 
 // Dashboard
 "Serial number" = "Serial number";
@@ -185,8 +199,12 @@
 // Update
 "The latest version of Stats installed" = "The latest version of Stats is installed";
 "Downloading..." = "Downloading...";
+"Installing..." = "Installing...";
+"Updating..." = "Updating...";
+"Stats will restart automatically" = "Stats will restart automatically";
 "Current version: " = "Current version:  ";
 "Latest version: " = "Latest version:    ";
+"Changelog" = "Changelog";
 
 // Widgets
 "Color" = "Colour";
@@ -195,9 +213,9 @@
 "Frame" = "Frame";
 "Value" = "Value";
 "Colorize" = "Colourise";
+"Gradient fill" = "Gradient fill";
 "Colorize value" = "Colourise value";
 "Additional information" = "Additional information";
-"Reverse values order" = "Reverse values order";
 "Base" = "Base";
 "Display mode" = "View mode";
 "One row" = "One row";
@@ -227,12 +245,14 @@
 "Default color" = "Default";
 "Transparent when no activity" = "Transparent when no activity";
 "Constant color" = "Constant";
+"Custom..." = "Custom...";
+"Icon widget" = "Icon widget";
+"Animate icon" = "Animate icon";
 
 // Module Kit
 "Open module settings" = "Open module settings";
-"Select widget" = "Select %0 widget";
-"Open widget settings" = "Open widget settings";
 "Update interval" = "Update interval";
+"Live" = "Live";
 "Usage history" = "Usage history";
 "Details" = "Details";
 "Top processes" = "Top processes";
@@ -248,11 +268,12 @@
 "Kill process" = "Kill process";
 "Keyboard shortcut" = "Keyboard shortcut";
 "Listening..." = "Listening...";
+"Open in browser" = "Open in browser";
+"Open module" = "Open module";
 
 // Modules
 "Number of top processes" = "Number of top processes";
 "Update interval for top processes" = "Update interval for top processes";
-"Notification level" = "Notification level";
 "Chart color" = "Chart colour";
 "Main chart scaling" = "Main chart scaling";
 "Scale value" = "Scale value";
@@ -261,8 +282,6 @@
 
 // CPU
 "CPU usage" = "CPU usage";
-"CPU temperature" = "CPU temperature";
-"CPU frequency" = "CPU frequency";
 "System" = "System";
 "User" = "User";
 "Idle" = "Idle";
@@ -276,20 +295,22 @@
 "5 minutes" = "5 minutes";
 "15 minutes" = "15 minutes";
 "CPU usage threshold" = "CPU usage threshold";
-"CPU usage is" = "CPU usage is %0";
 "Efficiency cores" = "Efficiency cores";
 "Performance cores" = "Performance cores";
+"Super cores" = "Super cores";
 "System color" = "System colour";
 "User color" = "User colour";
 "Idle color" = "Idle colour";
 "Cluster grouping" = "Cluster grouping";
 "Efficiency cores color" = "Efficiency cores colour";
 "Performance cores color" = "Performance cores colour";
+"Super cores color" = "Super cores colour";
 "Total load" = "Total load";
 "System load" = "System load";
 "User load" = "User load";
 "Efficiency cores load" = "Efficiency cores load";
 "Performance cores load" = "Performance cores load";
+"Super cores load" = "Super cores load";
 "All cores" = "All cores";
 "Load per core" = "Load per core";
 "Efficiency core" = "Efficiency core";
@@ -299,28 +320,17 @@
 // GPU
 "GPU to show" = "GPU to show";
 "Show GPU type" = "Show GPU type";
-"GPU enabled" = "GPU enabled";
-"GPU disabled" = "GPU disabled";
-"GPU temperature" = "GPU temperature";
 "GPU utilization" = "GPU utilisation";
-"Vendor" = "Vendor";
 "Model" = "Model";
 "Status" = "Status";
-"Active" = "Active";
-"Non active" = "Non active";
-"Fan speed" = "Fan speed";
-"Core clock" = "Core clock";
-"Memory clock" = "Memory clock";
-"Utilization" = "Utilisation";
-"Render utilization" = "Render utilisation";
-"Tiler utilization" = "Tiler utilisation";
 "GPU usage threshold" = "GPU usage threshold";
 "GPU usage is" = "GPU usage is %0";
+"ANE utilization" = "ANE utilisation";
+"Memory usage history" = "Memory usage history";
 
 // RAM
 "Memory usage" = "Memory usage";
 "Memory pressure" = "Memory pressure";
-"Total" = "Total";
 "Used" = "Used";
 "App" = "App";
 "Wired" = "Wired";
@@ -337,6 +347,8 @@
 "Free memory (less than)" = "Free memory (less than)";
 "Swap size" = "Swap size";
 "Free RAM is" = "Free RAM is %0";
+"Pressure" = "Pressure";
+"Pressure level" = "Pressure level";
 
 // Disk
 "Show removable disks" = "Show removable disks";
@@ -352,13 +364,32 @@
 "Disk usage" = "Disk usage";
 "Total read" = "Total read";
 "Total written" = "Total written";
-"Write speed" = "Write";
-"Read speed" = "Read";
+"File system" = "File system";
+"Connection type" = "Connection type";
+"BSD name" = "BSD name";
+"Encrypted" = "Encrypted";
+"Writable" = "Writable";
 "Drives" = "Drives";
-"SMART data" = "SMART data";
+"Power cycles" = "Power cycles";
+"Power on hours" = "Power on hours";
+"Critical warning" = "Critical warning";
+"Available spare" = "Available spare";
+"Unsafe shutdowns" = "Unsafe shutdowns";
+"Media errors" = "Media errors";
+"Threshold" = "Threshold";
+"Spare below threshold" = "Spare below threshold";
+"Temperature out of range" = "Temperature out of range";
+"Reliability degraded" = "Reliability degraded";
+"Read-only mode" = "Read-only mode";
+"Backup failed" = "Backup failed";
+"All disks" = "All disks";
+"Disk details" = "Disk details";
+"Main color" = "Main colour";
+"Read / Write history" = "Read / Write history";
+"mounted" = "mounted";
+"removable" = "removable";
 
 // Sensors
-"Temperature unit" = "Temperature unit";
 "Celsius" = "Celsius";
 "Fahrenheit" = "Fahrenheit";
 "Save the fan speed" = "Save the fan speed";
@@ -370,6 +401,12 @@
 "Show unknown sensors" = "Show unknown sensors";
 "Install fan helper" = "Install fan helper";
 "Uninstall fan helper" = "Uninstall fan helper";
+"Approve in System Settings ▸ Login Items" = "Approve in System Settings ▸ Login Items";
+"Fan helper needs your approval" = "Fan helper needs your approval";
+"To control the fans, enable Stats in System Settings ▸ Login Items." = "To control the fans, enable Stats in System Settings ▸ Login Items.";
+"Open Login Items" = "Open Login Items";
+"Could not enable the fan helper" = "Could not enable the fan helper";
+"Open System Settings ▸ Login Items, make sure Stats is allowed in the background, then try again." = "Open System Settings ▸ Login Items, make sure Stats is allowed in the background, then try again.";
 "Fan value" = "Fan value";
 "Turn off fan" = "Turn off fan";
 "You are going to turn off the fan. This is not recommended action that can damage your mac, are you sure you want to do that?" = "You are going to turn off the fan. This is not recommended action that can damage your Mac, are you sure you want to do that?";
@@ -380,18 +417,17 @@
 "Sensor to show" = "Sensor to show";
 
 // Network
+"Allow access to Wi-Fi details" = "Allow access to Wi-Fi details";
+"Open Location Settings" = "Open Location Settings";
 "Uploading" = "Upload";
 "Downloading" = "Download";
 "Public IP" = "Public IP";
 "Local IP" = "Local IP";
 "Interface" = "Interface";
+"Up" = "Up";
+"Down" = "Down";
 "Physical address" = "Physical address";
 "Refresh" = "Refresh";
-"Click to copy public IP address" = "Click to copy public IP address";
-"Click to copy local IP address" = "Click to copy local IP address";
-"Click to copy wifi name" = "Click to copy WiFi name";
-"Click to copy mac address" = "Click to copy MAC address";
-"No connection" = "No connection";
 "Network interface" = "Network interface";
 "Total download" = "Total download";
 "Total upload" = "Total upload";
@@ -401,14 +437,14 @@
 "Reset data usage" = "Reset data usage";
 "VPN mode" = "VPN mode";
 "Standard" = "Standard";
+"Wi-Fi standard" = "Wi-Fi standard";
 "Security" = "Security";
 "Channel" = "Channel";
-"Common scale" = "Common scale";
 "Autodetection" = "Autodetection";
 "Widget activation threshold" = "Widget activation threshold";
 "Internet connection" = "Internet connection";
-"Active state color" = "Active state colour";
-"Nonactive state color" = "Nonactive state colour";
+"Online" = "Online";
+"Offline" = "Offline";
 "Connectivity host" = "Connectivity host";
 "Leave empty to disable the check" = "Leave empty to disable the check";
 "Connectivity history" = "Connectivity history";
@@ -416,11 +452,9 @@
 "Every hour" = "Every hour";
 "Every 12 hours" = "Every 12 hours";
 "Every 24 hours" = "Every 24 hours";
-"Network activity" = "Network activity";
 "Last reset" = "Last reset %0 ago";
 "Latency" = "Latency";
-"Upload speed" = "Upload";
-"Download speed" = "Download";
+"Jitter" = "Jitter";
 "Address" = "Address";
 "WiFi network" = "WiFi network";
 "Local IP changed" = "Local IP has changed";
@@ -430,15 +464,21 @@
 "Internet connection lost" = "Internet connection lost";
 "Internet connection established" = "Internet connection established";
 "Show country code instead of emoji" = "Show country code instead of emoji";
+"DNS Server" = "DNS Server";
+"Noise" = "Noise";
+"Signal" = "Signal";
+"Speed" = "Speed";
+"Link speed" = "Link speed";
+"Network interface changed" = "Network interface changed";
+"WiFi network changed" = "WiFi network changed";
+"This will be visible in the text widget" = "This will be visible in the text widget";
 
 // Battery
-"Level" = "Level";
 "Source" = "Source";
 "AC Power" = "AC Power";
 "Battery Power" = "Battery Power";
 "Time" = "Time";
 "Health" = "Health";
-"Amperage" = "Amperage";
 "Voltage" = "Voltage";
 "Cycles" = "Cycles";
 "Temperature" = "Temperature";
@@ -449,7 +489,6 @@
 "Time to charge" = "Time to charge";
 "Calculating" = "Calculating";
 "Fully charged" = "Fully charged";
-"Not connected" = "Not connected";
 "Low level notification" = "Low level notification";
 "High level notification" = "High level notification";
 "Low battery" = "Low battery";
@@ -461,21 +500,22 @@
 "Time and percentage" = "Time and percentage";
 "Time format" = "Time format";
 "Hide additional information when full" = "Hide additional information when full";
-"Last charge" = "Last charge";
-"Capacity" = "Capacity";
-"current / maximum / designed" = "current / maximum / designed";
-"Low power mode" = "Low power mode";
 "Percentage inside the icon" = "Percentage inside the icon";
-"Colorize battery" = "Colourise battery";
-"Charging current" = "Charging current";
-"Charging Voltage" = "Charging voltage";
 "Charger state inside the battery" = "Charger state inside the battery";
+"Max capacity" = "Max capacity";
+"Designed capacity" = "Designed capacity";
+"On hold" = "On hold";
+"On battery" = "On battery";
+"Plugged in" = "Plugged in";
+"Charging" = "Charging";
+"Level" = "Level";
 
 // Bluetooth
-"Battery to show" = "Battery to show";
 "No Bluetooth devices are available" = "No Bluetooth devices are available";
+"Bluetooth threshold" = "Bluetooth threshold";
 
 // Clock
+"Clocks" = "Clocks";
 "Time zone" = "Time zone";
 "Local" = "Local";
 "Calendar" = "Calendar";
@@ -485,6 +525,8 @@
 "Delete selected clock" = "Delete selected clock";
 "Help with datetime format" = "Help with datetime format";
 "Sync with NTP server" = "Sync with NTP server";
+"Previous month" = "Previous month";
+"Next month" = "Next month";
 
 // Colors
 "Based on utilization" = "Based on utilisation";
@@ -518,3 +560,25 @@
 "Pink" = "Pink";
 "Teal" = "Teal";
 "Indigo" = "Indigo";
+
+// System Stats
+"Authorization" = "Authorisation";
+"Identificator" = "Identificator";
+"Plan" = "Plan";
+"Monitoring" = "Monitoring";
+"Modules" = "Modules";
+"Control" = "Control";
+"Update" = "Update";
+"Sign in" = "Sign in";
+"Sign out" = "Sign out";
+"Deregister" = "Deregister";
+"Hosts" = "Hosts";
+"Machines" = "Machines";
+"No hosts yet" = "No hosts yet";
+"No machines yet" = "No machines yet";
+"Get notified when a device goes offline or hits a threshold" = "Get notified when a device goes offline or hits a threshold";
+"It is not recommended to enable remote control unless you know what you are doing." = "It is not recommended to enable remote control unless you know what you are doing.";
+"Live CPU, RAM, disk and network metrics" = "Live CPU, RAM, disk and network metrics";
+"Login to System Stats to see your devices" = "Login to System Stats to see your devices";
+"Monitor HTTP, ICMP and custom endpoints" = "Monitor HTTP, ICMP and custom endpoints";
+"Monitor and control your Macs from anywhere. Sign in to your System Stats account to see all your devices and hosts in one place." = "Monitor and control your Macs from anywhere. Sign in to your System Stats account to see all your devices and hosts in one place.";

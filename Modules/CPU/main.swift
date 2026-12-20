@@ -8,9 +8,8 @@
 
 import Cocoa
 import Kit
-import WidgetKit
 
-public struct CPU_Load: Codable, RemoteType {
+public struct CPU_Load: Codable, RemoteType, HistoryValues {
     public var totalUsage: Double = 0
     var usagePerCore: [Double] = []
     var usageECores: Double? = nil
@@ -21,13 +20,17 @@ public struct CPU_Load: Codable, RemoteType {
     var userLoad: Double = 0
     var idleLoad: Double = 0
     
-    public func remote() -> Data? {
-        var string = "1,1,\(self.totalUsage),\(self.usagePerCore.count),"
+    public var historyValues: [String: Double] {
+        ["usage": self.totalUsage]
+    }
+    
+    public func remote() -> String? {
+        var string = "1,1,\((self.totalUsage * 10000).rounded() / 10000),\(self.usagePerCore.count)"
         for c in self.usagePerCore {
-            string += "\(c),"
+            string += ",\((c * 10000).rounded() / 10000)"
         }
         string += "$"
-        return string.data(using: .utf8)
+        return string
     }
 }
 
@@ -49,9 +52,9 @@ public struct CPU_AverageLoad: Codable, RemoteType {
     var load5: Double = 0
     var load15: Double = 0
     
-    public func remote() -> Data? {
+    public func remote() -> String? {
         let string = "1,1,\(self.load1),\(self.load5),\(self.load15)$"
-        return string.data(using: .utf8)
+        return string
     }
 }
 
@@ -127,7 +130,7 @@ public class CPU: Module {
     public init() {
         self.settingsView = Settings(.CPU)
         self.popupView = Popup(.CPU)
-        self.portalView = Portal(.CPU)
+        self.portalView = Portal(.CPU, height: 120)
         self.notificationsView = Notifications(.CPU)
         self.previewView = Preview(.CPU)
         
@@ -141,11 +144,12 @@ public class CPU: Module {
         )
         guard self.available else { return }
         
-        self.loadReader = LoadReader(.CPU) { [weak self] value in
+        self.loadReader = LoadReader(.CPU, history: true) { [weak self] value in
             self?.loadCallback(value)
         }
         self.processReader = ProcessReader(.CPU) { [weak self] value in
             self?.popupView.processCallback(value)
+            self?.previewView.processCallback(value)
         }
         self.averageLoadReader = AverageLoadReader(.CPU, popup: true) { [weak self] value in
             self?.popupView.averageCallback(value)
@@ -169,10 +173,12 @@ public class CPU: Module {
         self.settingsView.callback = { [weak self] in
             self?.loadReader?.read()
         }
-        self.settingsView.callbackWhenUpdateNumberOfProcesses = {
+        self.settingsView.callbackWhenUpdateNumberOfProcesses = { [weak self] in
+            guard let self else { return }
             self.popupView.numberOfProcessesUpdated()
-            DispatchQueue.global(qos: .background).async {
-                self.processReader?.read()
+            self.previewView.numberOfProcessesUpdated()
+            DispatchQueue.global(qos: .background).async { [weak self] in
+                self?.processReader?.read()
             }
         }
         self.settingsView.setInterval = { [weak self] value in
@@ -199,6 +205,7 @@ public class CPU: Module {
         self.portalView.callback(value)
         self.notificationsView.loadCallback(value)
         self.previewView.loadCallback(value)
+        self.summaryCallback(value.totalUsage)
         
         self.menuBar.widgets.filter{ $0.isActive }.forEach { [self] (w: SWidget) in
             switch w.item {
@@ -261,11 +268,7 @@ public class CPU: Module {
         }
         
         if self.systemWidgetsUpdatesState {
-            if isWidgetActive(self.userDefaults, [CPU_entry.kind, "UnitedWidget"]), let blobData = try? JSONEncoder().encode(value) {
-                self.userDefaults?.set(blobData, forKey: "CPU@LoadReader")
-            }
-            WidgetCenter.shared.reloadTimelines(ofKind: CPU_entry.kind)
-            WidgetCenter.shared.reloadTimelines(ofKind: "UnitedWidget")
+            SystemWidgetUpdates.shared.update(value, key: "CPU@LoadReader", kinds: [CPU_entry.kind, "UnitedWidget"], defaults: self.userDefaults)
         }
     }
 }

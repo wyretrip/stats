@@ -10,16 +10,46 @@
 //
 
 import Foundation
+import Security
 
 let helper = Helper()
 helper.run()
+
+final class HelperConnectionState {
+    private let lock = NSLock()
+    private var connections = [NSXPCConnection]()
+    private var hadConnection = false
+    private var stopping = false
+    
+    func accept(_ connection: NSXPCConnection) -> Bool {
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        guard !self.stopping else { return false }
+        self.connections.append(connection)
+        self.hadConnection = true
+        return true
+    }
+    
+    func remove(_ connection: NSXPCConnection) {
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        self.connections.removeAll { $0 === connection }
+    }
+    
+    func beginShutdownIfIdle() -> Bool {
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        guard self.hadConnection && self.connections.isEmpty else { return false }
+        self.stopping = true
+        return true
+    }
+}
 
 class Helper: NSObject, NSXPCListenerDelegate, HelperProtocol {
     private let listener: NSXPCListener
     private let smcQueue = DispatchQueue(label: "eu.exelban.Stats.SMC.Helper.smcQueue")
     
-    private var connections = [NSXPCConnection]()
-    private var shouldQuit = false
+    private let connectionState = HelperConnectionState()
     private var shouldQuitCheckInterval = 1.0
     
     private var smc: String? = nil
@@ -44,14 +74,19 @@ class Helper: NSObject, NSXPCListenerDelegate, HelperProtocol {
         }
         
         self.listener.resume()
-        while !self.shouldQuit {
+        while !self.connectionState.beginShutdownIfIdle() {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: self.shouldQuitCheckInterval))
         }
+        self.listener.invalidate()
     }
     
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
         do {
-            let isValid = try CodesignCheck.codeSigningMatches(pid: newConnection.processIdentifier)
+            guard let token = CodesignCheck.auditToken(for: newConnection) else {
+                NSLog("unable to read audit token, dropping")
+                return false
+            }
+            let isValid = try CodesignCheck.codeSigningMatches(auditToken: token)
             if !isValid {
                 NSLog("invalid connection, dropping")
                 return false
@@ -63,16 +98,12 @@ class Helper: NSObject, NSXPCListenerDelegate, HelperProtocol {
         
         newConnection.exportedInterface = NSXPCInterface(with: HelperProtocol.self)
         newConnection.exportedObject = self
-        newConnection.invalidationHandler = {
-            if let connectionIndex = self.connections.firstIndex(of: newConnection) {
-                self.connections.remove(at: connectionIndex)
-            }
-            if self.connections.isEmpty {
-                self.shouldQuit = true
-            }
+        newConnection.invalidationHandler = { [weak self, weak newConnection] in
+            guard let connection = newConnection else { return }
+            self?.connectionState.remove(connection)
         }
         
-        self.connections.append(newConnection)
+        guard self.connectionState.accept(newConnection) else { return false }
         newConnection.resume()
         
         return true
@@ -80,16 +111,20 @@ class Helper: NSObject, NSXPCListenerDelegate, HelperProtocol {
     
     private func uninstallHelper() {
         let process = Process()
-        process.launchPath = "/bin/launchctl"
+        process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
         process.qualityOfService = QualityOfService.userInitiated
         process.arguments = ["unload", "/Library/LaunchDaemons/eu.exelban.Stats.SMC.Helper.plist"]
-        process.launch()
-        process.waitUntilExit()
-        
-        if process.terminationStatus != .zero {
-            NSLog("termination code: \(process.terminationStatus)")
+        do {
+            try process.run()
+            process.waitUntilExit()
+            
+            if process.terminationStatus != .zero {
+                NSLog("termination code: \(process.terminationStatus)")
+            }
+            NSLog("unloaded from launchctl")
+        } catch let err {
+            NSLog("launchctl unload: \(err)")
         }
-        NSLog("unloaded from launchctl")
         
         do {
             try FileManager.default.removeItem(at: URL(fileURLWithPath: "/Library/LaunchDaemons/eu.exelban.Stats.SMC.Helper.plist"))
@@ -112,16 +147,27 @@ extension Helper {
         completion(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0")
     }
     func setSMCPath(_ path: String) {
+        var isDirectory: ObjCBool = false
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: path, isDirectory: &isDirectory),
+              !isDirectory.boolValue,
+              fm.isExecutableFile(atPath: path),
+              (try? fm.destinationOfSymbolicLink(atPath: path)) == nil else {
+            NSLog("rejected smc path: \(path)")
+            self.smc = nil
+            return
+        }
+        guard CodesignCheck.matchesSelf(path: path) else {
+            NSLog("rejected smc path (signature mismatch): \(path)")
+            self.smc = nil
+            return
+        }
         self.smc = path
     }
     
     func setFanMode(id: Int, mode: Int, completion: (String?) -> Void) {
-        smcQueue.sync {
-            guard let smc = self.smc else {
-                completion("missing smc tool")
-                return
-            }
-            let result = syncShell("\(smc) fan \(id) -m \(mode)")
+        self.smcQueue.sync {
+            let result = self.callSMC(["fan", "\(id)", "-m", "\(mode)"])
             
             if let error = result.error, !error.isEmpty {
                 NSLog("error set fan mode: \(error)")
@@ -134,13 +180,8 @@ extension Helper {
     }
     
     func setFanSpeed(id: Int, value: Int, completion: (String?) -> Void) {
-        smcQueue.sync {
-            guard let smc = self.smc else {
-                completion("missing smc tool")
-                return
-            }
-            
-            let result = syncShell("\(smc) fan \(id) -v \(value)")
+        self.smcQueue.sync {
+            let result = self.callSMC(["fan", "\(id)", "-v", "\(value)"])
             
             if let error = result.error, !error.isEmpty {
                 NSLog("error set fan speed: \(error)")
@@ -153,12 +194,8 @@ extension Helper {
     }
     
     func resetFanControl(completion: (String?) -> Void) {
-        smcQueue.sync {
-            guard let smc = self.smc else {
-                completion("missing smc tool")
-                return
-            }
-            let result = syncShell("\(smc) reset")
+        self.smcQueue.sync {
+            let result = self.callSMC(["reset"])
             if let error = result.error, !error.isEmpty {
                 NSLog("error reset fan control: \(error)")
                 completion(nil)
@@ -168,10 +205,17 @@ extension Helper {
         }
     }
     
-    public func syncShell(_ args: String) -> (output: String?, error: String?) {
+    public func callSMC(_ arguments: [String]) -> (output: String?, error: String?) {
+        guard let smc = self.smc else {
+            return (nil, "missing smc tool")
+        }
+        guard CodesignCheck.matchesSelf(path: smc) else {
+            return (nil, "smc tool failed signature validation")
+        }
+        
         let task = Process()
-        task.launchPath = "/bin/sh"
-        task.arguments = ["-c", args]
+        task.executableURL = URL(fileURLWithPath: smc)
+        task.arguments = arguments
         
         let outputPipe = Pipe()
         let errorPipe = Pipe()
@@ -187,7 +231,7 @@ extension Helper {
         do {
             try task.run()
         } catch let err {
-            return (nil, "syncShell: \(err.localizedDescription)")
+            return (nil, "runSMC: \(err.localizedDescription)")
         }
         
         let outputData = outputPipe.fileHandleForReading.readDataToEndOfFile()
@@ -200,24 +244,58 @@ extension Helper {
     
     func uninstall() {
         let process = Process()
-        process.launchPath = "/Library/PrivilegedHelperTools/eu.exelban.Stats.SMC.Helper"
+        process.executableURL = URL(fileURLWithPath: "/Library/PrivilegedHelperTools/eu.exelban.Stats.SMC.Helper")
         process.qualityOfService = QualityOfService.userInitiated
         process.arguments = ["uninstall", String(getpid())]
-        process.launch()
+        do {
+            try process.run()
+        } catch let err {
+            NSLog("uninstall: \(err)")
+        }
         exit(0)
     }
 }
 
 // https://github.com/duanefields/VirtualKVM/blob/master/VirtualKVM/CodesignCheck.swift
-let kSecCSDefaultFlags = 0
-
 enum CodesignCheckError: Error {
     case message(String)
 }
 
 struct CodesignCheck {
-    public static func codeSigningMatches(pid: pid_t) throws -> Bool {
-        return try self.codeSigningCertificatesForSelf() == self.codeSigningCertificates(forPID: pid)
+    public static func auditToken(for connection: NSXPCConnection) -> audit_token_t? {
+        let raw = connection.value(forKey: "auditToken")
+        var token = audit_token_t()
+        if let value = raw as? NSValue {
+            withUnsafeMutableBytes(of: &token) { value.getValue($0.baseAddress!, size: $0.count) }
+            return token
+        }
+        if let data = raw as? Data, data.count == MemoryLayout<audit_token_t>.size {
+            _ = withUnsafeMutableBytes(of: &token) { data.copyBytes(to: $0) }
+            return token
+        }
+        return nil
+    }
+    
+    public static func codeSigningMatches(auditToken token: audit_token_t) throws -> Bool {
+        let selfCerts = try self.codeSigningCertificatesForSelf()
+        guard !selfCerts.isEmpty else { return false }
+        let clientCerts = try self.codeSigningCertificates(forAuditToken: token)
+        return selfCerts == clientCerts
+    }
+    
+    public static func matchesSelf(path: String) -> Bool {
+        var staticCode: SecStaticCode?
+        guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, [], &staticCode) == errSecSuccess,
+              let code = staticCode else {
+            return false
+        }
+        do {
+            let selfCerts = try self.codeSigningCertificatesForSelf()
+            let fileCerts = try self.codeSigningCertificates(forStaticCode: code)
+            return !selfCerts.isEmpty && selfCerts == fileCerts
+        } catch {
+            return false
+        }
     }
     
     private static func codeSigningCertificatesForSelf() throws -> [SecCertificate] {
@@ -225,8 +303,8 @@ struct CodesignCheck {
         return try codeSigningCertificates(forStaticCode: secStaticCode)
     }
     
-    private static func codeSigningCertificates(forPID pid: pid_t) throws -> [SecCertificate] {
-        guard let secStaticCode = try secStaticCode(forPID: pid) else { return [] }
+    private static func codeSigningCertificates(forAuditToken token: audit_token_t) throws -> [SecCertificate] {
+        guard let secStaticCode = try secStaticCode(forAuditToken: token) else { return [] }
         return try codeSigningCertificates(forStaticCode: secStaticCode)
     }
     
@@ -246,10 +324,11 @@ struct CodesignCheck {
         return try secStaticCode(forSecCode: secCode)
     }
     
-    private static func secStaticCode(forPID pid: pid_t) throws -> SecStaticCode? {
-        var secCodePID: SecCode?
-        try executeSecFunction { SecCodeCopyGuestWithAttributes(nil, [kSecGuestAttributePid: pid] as CFDictionary, [], &secCodePID) }
-        guard let secCode = secCodePID else {
+    private static func secStaticCode(forAuditToken token: audit_token_t) throws -> SecStaticCode? {
+        let tokenData = withUnsafeBytes(of: token) { Data($0) } as CFData
+        var secCodeToken: SecCode?
+        try executeSecFunction { SecCodeCopyGuestWithAttributes(nil, [kSecGuestAttributeAudit: tokenData] as CFDictionary, [], &secCodeToken) }
+        guard let secCode = secCodeToken else {
             throw CodesignCheckError.message("SecCode returned empty from SecCodeCopyGuestWithAttributes")
         }
         return try secStaticCode(forSecCode: secCode)

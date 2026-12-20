@@ -72,6 +72,20 @@
 			<key>Order</key>
 			<integer>4</integer>
 		</dict>
+		<key>text</key>
+		<dict>
+			<key>Default</key>
+			<false/>
+			<key>Order</key>
+			<integer>5</integer>
+		</dict>
+		<key>icon</key>
+		<dict>
+			<key>Default</key>
+			<false/>
+			<key>Order</key>
+			<integer>6</integer>
+		</dict>
 	</dict>
 	<key>Settings</key>
 	<dict>
@@ -82,8 +96,13 @@
 	</dict>
 	<key>Preview</key>
 	<dict>
-		<key>enabled</key>
-		<false/>
+		<key>available</key>
+		<true/>
+	</dict>
+	<key>Summary</key>
+	<dict>
+		<key>menu_bar</key>
+		<true/>
 	</dict>
 </dict>
 </plist>

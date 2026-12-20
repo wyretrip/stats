@@ -66,6 +66,15 @@ public class MemoryWidget: WidgetWrapper {
     public override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         
+        var value: (String, String) = ("", "")
+        var percentage: Double = 0
+        var pressureLevel: RAMPressure = .normal
+        self.queue.sync {
+            value = self.value
+            percentage = self.percentage
+            pressureLevel = self.pressureLevel
+        }
+        
         let letterWidth: CGFloat = 8
         let rowHeight: CGFloat = self.frame.height / 2
         var width: CGFloat = self.width
@@ -98,50 +107,58 @@ public class MemoryWidget: WidgetWrapper {
         var freeColor: NSColor = .controlAccentColor
         var usedColor: NSColor = .controlAccentColor
         switch self.colorState {
-        case .systemAccent: 
+        case .systemAccent:
             freeColor = .controlAccentColor
             usedColor = .controlAccentColor
-        case .utilization: 
-            freeColor = (1 - self.percentage).usageColor()
-            usedColor = self.percentage.usageColor()
+        case .utilization:
+            freeColor = (1 - percentage).usageColor()
+            usedColor = percentage.usageColor()
         case .pressure:
-            usedColor = self.pressureLevel.pressureColor()
-            freeColor = self.pressureLevel.pressureColor()
+            usedColor = pressureLevel.pressureColor()
+            freeColor = pressureLevel.pressureColor()
         case .monochrome:
-            freeColor = (isDarkMode ? NSColor.white : NSColor.black)
-            usedColor = (isDarkMode ? NSColor.white : NSColor.black)
-        default: 
+            freeColor = (self.isDarkMode ? NSColor.white : NSColor.black)
+            usedColor = (self.isDarkMode ? NSColor.white : NSColor.black)
+        default:
             freeColor = self.colorState.additional as? NSColor ?? .controlAccentColor
             usedColor = self.colorState.additional as? NSColor ?? .controlAccentColor
         }
         
         attributes[NSAttributedString.Key.foregroundColor] = freeColor
         var rect = CGRect(x: x, y: freeY, width: width - x, height: rowHeight)
-        var str = NSAttributedString.init(string: self.value.0, attributes: attributes)
+        var str = NSAttributedString.init(string: value.0, attributes: attributes)
         str.draw(with: rect)
         
         attributes[NSAttributedString.Key.foregroundColor] = usedColor
         rect = CGRect(x: x, y: usedY, width: width - x, height: rowHeight)
-        str = NSAttributedString.init(string: self.value.1, attributes: attributes)
+        str = NSAttributedString.init(string: value.1, attributes: attributes)
         str.draw(with: rect)
         
         self.setWidth(width + (Constants.Widget.margin.x*2))
     }
     
     public func setValue(_ value: (String, String), usedPercentage: Double) {
-        self.value = value
-        self.percentage = usedPercentage
-        
+        let updated = self.queue.sync { () -> Bool in
+            guard self.value != value || self.percentage != usedPercentage else { return false }
+            self.value = value
+            self.percentage = usedPercentage
+            return true
+        }
+        guard updated else { return }
         DispatchQueue.main.async(execute: {
-            self.display()
+            self.needsDisplay = true
         })
     }
     
     public func setPressure(_ newPressureLevel: RAMPressure) {
-        guard self.pressureLevel != newPressureLevel else { return }
-        self.pressureLevel = newPressureLevel
+        let updated = self.queue.sync { () -> Bool in
+            guard self.pressureLevel != newPressureLevel else { return false }
+            self.pressureLevel = newPressureLevel
+            return true
+        }
+        guard updated else { return }
         DispatchQueue.main.async(execute: {
-            self.display()
+            self.needsDisplay = true
         })
     }
     
@@ -149,16 +166,16 @@ public class MemoryWidget: WidgetWrapper {
         let view = SettingsContainerView()
         
         view.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Color"), component: selectView(
+            PreferencesRow(localizedString("Color"), component: self.colorSelectView(
                 action: #selector(self.toggleColor),
                 items: SColor.allCases.filter({ $0 != .cluster }),
                 selected: self.colorState.key
             )),
-            PreferencesRow(localizedString("Show symbols"), component: switchView(
+            PreferencesRow(localizedString("Show symbols"), component: self.switchView(
                 action: #selector(self.toggleSymbols),
                 state: self.symbolsState
             )),
-            PreferencesRow(localizedString("Reverse order"), component: switchView(
+            PreferencesRow(localizedString("Reverse order"), component: self.switchView(
                 action: #selector(self.toggleOrder),
                 state: self.orderReversedState
             ))
@@ -181,10 +198,8 @@ public class MemoryWidget: WidgetWrapper {
     
     @objc private func toggleColor(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String else { return }
-        if let newColor = SColor.allCases.first(where: { $0.key == key }) {
-            self.colorState = newColor
-        }
-        Store.shared.set(key: "\(self.title)_\(self.type.rawValue)_color", value: key)
+        self.colorState = SColor.fromString(key, defaultValue: self.colorState)
+        Store.shared.set(key: "\(self.title)_\(self.type.rawValue)_color", value: self.colorState.key)
         self.display()
     }
 }

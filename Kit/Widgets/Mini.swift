@@ -61,7 +61,7 @@ public class Mini: WidgetWrapper {
                 self.colors = self.colors.filter{ !unsupportedColors.contains($0.key) }
             }
             if let color = configuration["Color"] as? String {
-                if let defaultColor = colors.first(where: { "\($0.self)" == color }) {
+                if let defaultColor = self.colors.first(where: { $0.key == color }) {
                     self.colorState = defaultColor
                 }
             }
@@ -116,7 +116,7 @@ public class Mini: WidgetWrapper {
             
             let stringAttributes = [
                 NSAttributedString.Key.font: NSFont.systemFont(ofSize: 7, weight: .light),
-                NSAttributedString.Key.foregroundColor: isDarkMode ? NSColor.white : NSColor.textColor,
+                NSAttributedString.Key.foregroundColor: self.isDarkMode ? NSColor.white : NSColor.textColor,
                 NSAttributedString.Key.paragraphStyle: style
             ]
             let rect = CGRect(x: origin.x, y: 12, width: self.width - (Constants.Widget.margin.x*2), height: 7)
@@ -131,7 +131,7 @@ public class Mini: WidgetWrapper {
         case .systemAccent: color = .controlAccentColor
         case .utilization: color = value.usageColor(zones: colorZones, reversed: self.title == "BAT")
         case .pressure: color = pressureLevel.pressureColor()
-        case .monochrome: color = (isDarkMode ? NSColor.white : NSColor.black)
+        case .monochrome: color = (self.isDarkMode ? NSColor.white : NSColor.black)
         default: color = self.colorState.additional as? NSColor ?? .controlAccentColor
         }
         
@@ -144,20 +144,28 @@ public class Mini: WidgetWrapper {
         let str = NSAttributedString.init(string: "\(Int(value.rounded(toPlaces: 2) * 100))\(suffix)", attributes: stringAttributes)
         str.draw(with: rect)
         
-        self.setWidth(width)
+        self.setWidth(self.width)
     }
     
     public func setValue(_ newValue: Double) {
-        guard self._value != newValue else { return }
-        self._value = newValue
+        let updated = self.queue.sync { () -> Bool in
+            guard self._value != newValue else { return false }
+            self._value = newValue
+            return true
+        }
+        guard updated else { return }
         DispatchQueue.main.async(execute: {
-            self.display()
+            self.needsDisplay = true
         })
     }
     
     public func setPressure(_ newPressureLevel: RAMPressure) {
-        guard self._pressureLevel != newPressureLevel else { return }
-        self._pressureLevel = newPressureLevel
+        let updated = self.queue.sync { () -> Bool in
+            guard self._pressureLevel != newPressureLevel else { return false }
+            self._pressureLevel = newPressureLevel
+            return true
+        }
+        guard updated else { return }
         DispatchQueue.main.async(execute: {
             self.needsDisplay = true
         })
@@ -168,26 +176,38 @@ public class Mini: WidgetWrapper {
         if let new = newTitle {
             title = new
         }
-        guard self._label != title else { return }
-        self._label = title
+        let updated = self.queue.sync { () -> Bool in
+            guard self._label != title else { return false }
+            self._label = title
+            return true
+        }
+        guard updated else { return }
         DispatchQueue.main.async(execute: {
             self.needsDisplay = true
         })
     }
     
     public func setColorZones(_ newColorZones: colorZones) {
-        guard self._colorZones != newColorZones else { return }
-        self._colorZones = newColorZones
+        let updated = self.queue.sync { () -> Bool in
+            guard self._colorZones != newColorZones else { return false }
+            self._colorZones = newColorZones
+            return true
+        }
+        guard updated else { return }
         DispatchQueue.main.async(execute: {
-            self.display()
+            self.needsDisplay = true
         })
     }
     
     public func setSuffix(_ newSuffix: String) {
-        guard self._suffix != newSuffix else { return }
-        self._suffix = newSuffix
+        let updated = self.queue.sync { () -> Bool in
+            guard self._suffix != newSuffix else { return false }
+            self._suffix = newSuffix
+            return true
+        }
+        guard updated else { return }
         DispatchQueue.main.async(execute: {
-            self.display()
+            self.needsDisplay = true
         })
     }
     
@@ -197,16 +217,16 @@ public class Mini: WidgetWrapper {
         let view = SettingsContainerView()
         
         view.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Label"), component: switchView(
+            PreferencesRow(localizedString("Label"), component: self.switchView(
                 action: #selector(self.toggleLabel),
                 state: self.labelState
             )),
-            PreferencesRow(localizedString("Color"), component: selectView(
+            PreferencesRow(localizedString("Color"), component: self.colorSelectView(
                 action: #selector(self.toggleColor),
                 items: self.colors,
                 selected: self.colorState.key
             )),
-            PreferencesRow(localizedString("Alignment"), component: selectView(
+            PreferencesRow(localizedString("Alignment"), component: self.selectView(
                 action: #selector(self.toggleAlignment),
                 items: Alignments,
                 selected: self.alignmentState
@@ -218,10 +238,8 @@ public class Mini: WidgetWrapper {
     
     @objc private func toggleColor(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String else { return }
-        if let newColor = SColor.allCases.first(where: { $0.key == key }) {
-            self.colorState = newColor
-        }
-        Store.shared.set(key: "\(self.title)_\(self.type.rawValue)_color", value: key)
+        self.colorState = SColor.fromString(key, defaultValue: self.colorState)
+        Store.shared.set(key: "\(self.title)_\(self.type.rawValue)_color", value: self.colorState.key)
         self.display()
     }
     

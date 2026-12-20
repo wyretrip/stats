@@ -34,7 +34,7 @@
 "Version" = "版本";
 "Processor" = "处理器";
 "Memory" = "内存";
-"Graphics" = "图形卡"; // Use the same translation as the "about this mac"
+"Graphics" = "图形"; // gemma4:31b
 "Close" = "关闭";
 "Download" = "下载";
 "Install" = "安装";
@@ -50,7 +50,6 @@
 "Characters" = "字母";
 "Short" = "短";
 "Long" = "长";
-"Statistics" = "统计";
 "Max" = "最大";
 "Min" = "最小";
 "Reset" = "重置";
@@ -59,7 +58,6 @@
 "Center alignment" = "居中";
 "Right alignment" = "右对齐";
 "Dashboard" = "仪表盘";
-"Enabled" = "已启用";
 "Disabled" = "已停用";
 "Silent" = "运行时静默";
 "Units" = "单位";
@@ -70,7 +68,6 @@
 "Cube" = "立方";
 "Logarithmic" = "对数";
 "Fixed scale" = "固定值";
-"Cores" = "核心数";
 "Core" = "核心"; // translategemma:4b
 "Settings" = "设置";
 "Name" = "名称";
@@ -83,8 +80,6 @@
 "2 minutes" = "2 分钟";
 "3 minutes" = "3 分钟";
 "10 minutes" = "10 分钟";
-"Import" = "导入";
-"Export" = "导出";
 "Separator" = "分隔符";
 "Read" = "读取";
 "Write" = "写入";
@@ -93,6 +88,10 @@
 "Run" = "运行";
 "Stop" = "停止";
 "Uninstall" = "卸载";
+"Uninstalling…" = "正在卸载…";
+"Could not confirm automatic fan control" = "无法确认风扇是否处于自动控制模式";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "风扇可能仍处于手动模式。仍要移除风扇控制程序吗？";
+"Could not uninstall fan helper" = "无法卸载风扇控制程序";
 "1 sec" = "1 秒";
 "2 sec" = "2 秒";
 "3 sec" = "3 秒";
@@ -101,6 +100,8 @@
 "15 sec" = "15 秒";
 "30 sec" = "30 秒";
 "60 sec" = "60 秒";
+"Eject" = "弹出"; // qwen3.8:27b
+"Enable" = "启用"; // qwen3.8:27b
 
 // Setup
 "Stats Setup" = "Stats设置";
@@ -112,6 +113,12 @@
 "Finish setup" = "完成设置";
 "Welcome to Stats" = "欢迎使用Stats";
 "welcome_message" = "感谢你使用Stats，一个免费的开源macOS菜单栏系统监视器。";
+"Select preset" = "选择预设"; // gemma4:31b
+"select_preset_message" = "选择一组初始模块。您稍后可以在“设置”中自定义所有内容。"; // gemma4:31b
+"Default" = "默认"; // gemma4:31b
+"Basic" = "基础"; // gemma4:31b
+"Recommended" = "推荐"; // gemma4:31b
+"Extended" = "扩展"; // gemma4:31b
 "Start the application automatically when starting your Mac" = "在启动你的Mac时自动开启应用程序";
 "Do not start the application automatically when starting your Mac" = "在启动你的Mac时不要自动开启应用程序";
 "Do everything silently in the background (recommended)" = "在后台静默运行（推荐）";
@@ -120,9 +127,6 @@
 "Check for a new version every week (once a week)" = "每周检查一次新版本（一周一次）";
 "Check for a new version every month (once a month)" = "每月检查一次新版本（一月一次）";
 "Never check for updates (not recommended)" = "不要检查更新（不推荐）";
-"Anonymous telemetry for better development decisions" = "匿名诊断数据将用于改善开发决策";
-"Share anonymous telemetry data" = "分享匿名诊断数据";
-"Do not share anonymous telemetry data" = "不分享匿名诊断数据";
 "The configuration is completed" = "配置完成";
 "finish_setup_message" = "设置完成！Stats是一个开源且永远免费的工具。如果你喜欢它，你可以支持这个项目，非常感谢!";
 
@@ -132,6 +136,7 @@
 "Successfully updated" = "更新成功";
 "Stats was updated to v" = "Stats已更新到 v%0";
 "Reset settings text" = "应用程序的所有设置将会被重置，应用程序也将重新启动。你确定要这么做吗？";
+"Deregister text" = "这台机器将从 System Stats 中注销，并且您将被登出。您确定要这样做吗？"; // gemma4:31b-it-qat
 "Support text" = "感谢您使用Stats！\n\n 维护和改进这个开源项目需要花费时间和资源。您的支持能帮助我们继续给每个人提供这样免费且可靠的应用程序。\n\n如果您觉得Stats对您有帮助，请考虑给我们一份捐助。即使是一点一滴都有很大的帮助！";
 
 // Settings
@@ -144,9 +149,11 @@
 "No notifications available in this module" = "该模块不支持通知";
 "Open Calendar" = "打开日历";
 "Toggle the module" = "切换模块显示";
+"Preview is unavailable while module is disabled." = "模块停用时无法预览。";
+"Open System Stats" = "打开 System Stats"; // gemma4:31b
+"Close module settings" = "关闭模块设置"; // qwen3.8:27b
 
 // Application settings
-"Update application" = "更新应用";
 "Check for updates" = "检查更新";
 "At start" = "启动时";
 "Once per day" = "每日一次";
@@ -156,18 +163,25 @@
 "Check for update" = "检查更新";
 "Show icon in dock" = "在程序坞显示图标";
 "Start at login" = "登录时打开";
-"Build number" = "版本号";
+"Build number" = "构建号";
 "Import settings" = "导入设置";
 "Export settings" = "导出设置";
 "Reset settings" = "初始化所有设置";
 "Pause the Stats" = "暂停Stats";
 "Resume the Stats" = "恢复Stats";
 "Combined modules" = "合并模块";
+"App icon" = "应用图标";
+"Mini bars" = "迷你条形图";
+"Concentric rings" = "同心圆环";
+"Arc dial" = "弧形仪表";
+"Menu bar" = "菜单栏";
+"Alternate details on click" = "点击时切换详情";
+"Hold Option or Shift, or both." = "按住 Option 或 Shift，或同时按住两者。";
 "Combined details" = "合并详情";
 "Spacing" = "间距";
-"Share anonymous telemetry" = "分享匿名诊断数据";
 "Choose file" = "选择文件";
 "Stress tests" = "压力测试";
+"Keep the menubar items position" = "保持菜单栏项目的位置"; // qwen3.8:27b
 
 // Dashboard
 "Serial number" = "序列号";
@@ -178,15 +192,19 @@
 "Number of threads" = "%0 线程";
 "Number of e-cores" = "%0 能效核心";
 "Number of p-cores" = "%0 性能核心";
-"Number of s-cores" = "%0 超级核心"; // translategemma:4b
+"Number of s-cores" = "%0 个超级核心"; // gemma4:31b
 "Disks" = "磁盘"; // translategemma:4b
-"Display" = "显示"; // translategemma:4b
+"Display" = "显示器"; // gemma4:31b
 
 // Update
 "The latest version of Stats installed" = "已安装最新版Stats";
 "Downloading..." = "下载中...";
+"Installing..." = "正在安装..."; // qwen3.8:27b
+"Updating..." = "正在更新..."; // qwen3.8:27b
+"Stats will restart automatically" = "Stats 将自动重启"; // qwen3.8:27b
 "Current version: " = "当前版本：";
 "Latest version: " = "最新版本：";
+"Changelog" = "更新日志"; // qwen3.8:27b
 
 // Widgets
 "Color" = "颜色";
@@ -195,9 +213,9 @@
 "Frame" = "外框";
 "Value" = "数值";
 "Colorize" = "彩色";
+"Gradient fill" = "渐变填充";
 "Colorize value" = "数值颜色";
 "Additional information" = "附加信息";
-"Reverse values order" = "数值反序";
 "Base" = "单位";
 "Display mode" = "显示模式";
 "One row" = "单行";
@@ -227,12 +245,14 @@
 "Default color" = "默认";
 "Transparent when no activity" = "无活动时保持透明";
 "Constant color" = "恒定颜色";
+"Custom..." = "自定义...";
+"Icon widget" = "图标";
+"Animate icon" = "图标动画";
 
 // Module Kit
 "Open module settings" = "打开模块设置";
-"Select widget" = "选择%0小组件";
-"Open widget settings" = "打开小组件设置";
 "Update interval" = "更新间隔";
+"Live" = "实时";
 "Usage history" = "负载历史";
 "Details" = "详细信息";
 "Top processes" = "高占用进程";
@@ -248,27 +268,26 @@
 "Kill process" = "结束进程";
 "Keyboard shortcut" = "键盘快捷键";
 "Listening..." = "监听中...";
+"Open in browser" = "在浏览器中打开"; // qwen3.8:27b
+"Open module" = "打开模块"; // qwen3.8:27b
 
 // Modules
 "Number of top processes" = "高占用进程数";
 "Update interval for top processes" = "高占用进程的更新间隔";
-"Notification level" = "通知级别";
 "Chart color" = "图表颜色";
 "Main chart scaling" = "主图表缩放";
 "Scale value" = "缩放值";
 "Text widget value" = "文本小组件值";
-"Combined processes" = "组合流程"; // translategemma:4b
+"Combined processes" = "合并进程"; // gemma4:31b
 
 // CPU
 "CPU usage" = "CPU占用";
-"CPU temperature" = "CPU温度";
-"CPU frequency" = "CPU频率";
 "System" = "系统";
 "User" = "用户";
 "Idle" = "闲置";
 "Show usage per core" = "显示每个物理核心占用";
 "Show hyper-threading cores" = "显示超线程核心";
-"Split the value (System/User)" = "柱状图区分显示（系统/用户)";
+"Split the value (System/User)" = "区分显示（系统/用户）";
 "Scheduler limit" = "调度限制";
 "Speed limit" = "速度限制";
 "Average load" = "平均负载";
@@ -276,67 +295,60 @@
 "5 minutes" = "5 分钟";
 "15 minutes" = "15 分钟";
 "CPU usage threshold" = "CPU占用阈值";
-"CPU usage is" = "CPU利用率是 %0";
 "Efficiency cores" = "能效核心";
 "Performance cores" = "性能核心";
+"Super cores" = "超级核心"; // qwen3.8:27b
 "System color" = "系统占用颜色";
 "User color" = "用户占用颜色";
 "Idle color" = "闲置颜色";
 "Cluster grouping" = "按集群分组";
 "Efficiency cores color" = "能效核心颜色";
 "Performance cores color" = "性能核心颜色";
+"Super cores color" = "超级核心颜色"; // qwen3.8:27b
 "Total load" = "总占用";
 "System load" = "系统占用";
 "User load" = "用户占用";
 "Efficiency cores load" = "能效核心占用";
 "Performance cores load" = "性能核心占用";
+"Super cores load" = "超级核心负载"; // qwen3.8:27b
 "All cores" = "所有核心";
 "Load per core" = "每核心负载"; // translategemma:4b
-"Efficiency core" = "核心效率"; // translategemma:4b
+"Efficiency core" = "能效核心"; // gemma4:31b
 "Performance core" = "性能核心"; // translategemma:4b
-"Super core" = "超核心"; // translategemma:4b
+"Super core" = "超级核心"; // gemma4:31b
 
 // GPU
 "GPU to show" = "显示的GPU";
 "Show GPU type" = "显示GPU类型";
-"GPU enabled" = "GPU启用";
-"GPU disabled" = "GPU禁用";
-"GPU temperature" = "GPU温度";
 "GPU utilization" = "GPU利用率";
-"Vendor" = "厂商";
 "Model" = "型号";
 "Status" = "状态";
-"Active" = "活跃";
-"Non active" = "非活跃";
-"Fan speed" = "风扇速度";
-"Core clock" = "核心频率";
-"Memory clock" = "显存频率";
-"Utilization" = "利用率";
-"Render utilization" = "渲染利用率";
-"Tiler utilization" = "Tiler利用率";
 "GPU usage threshold" = "GPU占用阈值";
 "GPU usage is" = "GPU利用率是 %0";
+"ANE utilization" = "ANE 利用率"; // qwen3.8:27b
+"Memory usage history" = "内存使用历史";
 
 // RAM
 "Memory usage" = "内存占用";
 "Memory pressure" = "内存压力";
-"Total" = "共计";
 "Used" = "已用";
 "App" = "App内存";
 "Wired" = "联动内存";
-"Compressed" = "被压缩";
+"Compressed" = "压缩内存";
 "Free" = "可用";
 "Swap" = "交换区";
-"Split the value (App/Wired/Compressed)" = "柱状图区分显示（App内存/联动内存/被压缩）";
+"Split the value (App/Wired/Compressed)" = "区分显示（App内存/联动内存/压缩内存）";
 "RAM utilization threshold" = "RAM占用阈值";
 "RAM utilization is" = "RAM利用率是 %0";
 "App color" = "App内存颜色";
 "Wired color" = "联动内存颜色";
-"Compressed color" = "被压缩内存颜色";
+"Compressed color" = "压缩内存颜色";
 "Free color" = "可用内存颜色";
 "Free memory (less than)" = "可用内存（小于）";
-"Swap size" = "已使用交换";
-"Free RAM is" = "可有内存还有 %0";
+"Swap size" = "交换大小";
+"Free RAM is" = "可用内存还有 %0";
+"Pressure" = "压力"; // qwen3.8:27b
+"Pressure level" = "压力水平"; // qwen3.8:27b
 
 // Disk
 "Show removable disks" = "显示可移动磁盘";
@@ -352,13 +364,32 @@
 "Disk usage" = "磁盘使用";
 "Total read" = "总读取量";
 "Total written" = "总写入量";
-"Write speed" = "写入速度";
-"Read speed" = "读取速度";
+"File system" = "文件系统"; // gemma4:31b-it-qat
+"Connection type" = "连接类型"; // gemma4:31b-it-qat
+"BSD name" = "BSD 名称"; // gemma4:31b-it-qat
+"Encrypted" = "已加密"; // gemma4:31b-it-qat
+"Writable" = "可写"; // gemma4:31b-it-qat
 "Drives" = "驱动器";
-"SMART data" = "SMART数据";
+"Power cycles" = "电源循环次数"; // gemma4:31b
+"Power on hours" = "通电小时数"; // gemma4:31b
+"Critical warning" = "严重警告"; // gemma4:31b-it-qat
+"Available spare" = "可用备用"; // gemma4:31b-it-qat
+"Unsafe shutdowns" = "非正常关机"; // gemma4:31b-it-qat
+"Media errors" = "介质错误"; // gemma4:31b-it-qat
+"Threshold" = "阈值"; // gemma4:31b-it-qat
+"Spare below threshold" = "备用低于阈值"; // gemma4:31b-it-qat
+"Temperature out of range" = "温度超出范围"; // gemma4:31b-it-qat
+"Reliability degraded" = "可靠性降低"; // gemma4:31b-it-qat
+"Read-only mode" = "只读模式"; // gemma4:31b-it-qat
+"Backup failed" = "备份失败"; // gemma4:31b-it-qat
+"All disks" = "所有磁盘"; // qwen3.8:27b
+"Disk details" = "磁盘详情"; // qwen3.8:27b
+"Main color" = "主色"; // qwen3.8:27b
+"Read / Write history" = "读取/写入历史"; // qwen3.8:27b
+"mounted" = "已挂载"; // qwen3.8:27b
+"removable" = "可移动"; // qwen3.8:27b
 
 // Sensors
-"Temperature unit" = "温度单位";
 "Celsius" = "摄氏度";
 "Fahrenheit" = "华氏度";
 "Save the fan speed" = "保存风扇转速";
@@ -370,6 +401,12 @@
 "Show unknown sensors" = "显示未知传感器";
 "Install fan helper" = "安装风扇控制程序";
 "Uninstall fan helper" = "卸载风扇控制程序";
+"Approve in System Settings ▸ Login Items" = "在系统设置 ▸ 登录项中批准"; // gemma4:31b
+"Fan helper needs your approval" = "风扇辅助工具需要您的批准"; // gemma4:31b
+"To control the fans, enable Stats in System Settings ▸ Login Items." = "若要控制风扇，请在“系统设置”▸“登录项”中启用 Stats。"; // gemma4:31b
+"Open Login Items" = "打开登录项"; // gemma4:31b
+"Could not enable the fan helper" = "无法启用风扇助手"; // gemma4:31b
+"Open System Settings ▸ Login Items, make sure Stats is allowed in the background, then try again." = "打开“系统设置” ▸ “登录项”，确保 Stats 已允许在后台运行，然后重试。"; // gemma4:31b
 "Fan value" = "风扇转数";
 "Turn off fan" = "禁用风扇";
 "You are going to turn off the fan. This is not recommended action that can damage your mac, are you sure you want to do that?" = "你想禁用你的风扇，这可能损害你的Mac。不推荐进行这个操作，你确定要继续吗？";
@@ -380,18 +417,17 @@
 "Sensor to show" = "要显示的传感器";
 
 // Network
+"Allow access to Wi-Fi details" = "允许访问 Wi-Fi 详细信息";
+"Open Location Settings" = "打开位置设置";
 "Uploading" = "上传";
 "Downloading" = "下载";
 "Public IP" = "公网IP";
 "Local IP" = "本地IP";
 "Interface" = "接口";
+"Up" = "已启用";
+"Down" = "已停用";
 "Physical address" = "物理地址";
 "Refresh" = "刷新";
-"Click to copy public IP address" = "点击拷贝公网IP";
-"Click to copy local IP address" = "点击拷贝本地IP";
-"Click to copy wifi name" = "点击拷贝Wi-Fi名称";
-"Click to copy mac address" = "点击拷贝MAC地址";
-"No connection" = "无网络连接";
 "Network interface" = "网络接口";
 "Total download" = "总下载";
 "Total upload" = "总上传";
@@ -401,14 +437,14 @@
 "Reset data usage" = "重置用量";
 "VPN mode" = "VPN 模式";
 "Standard" = "标准";
+"Wi-Fi standard" = "Wi-Fi 标准";
 "Security" = "安全";
 "Channel" = "频道";
-"Common scale" = "统一比例";
 "Autodetection" = "自动检测";
 "Widget activation threshold" = "小组件激活阈值";
 "Internet connection" = "网络连接状态";
-"Active state color" = "活跃状态颜色";
-"Nonactive state color" = "非活跃状态颜色";
+"Online" = "在线";
+"Offline" = "离线";
 "Connectivity host" = "连接 Host";
 "Leave empty to disable the check" = "不在该选项内输入以禁用检查";
 "Connectivity history" = "连接历史";
@@ -416,11 +452,9 @@
 "Every hour" = "每小时";
 "Every 12 hours" = "每12小时";
 "Every 24 hours" = "每24小时";
-"Network activity" = "网络活动";
 "Last reset" = "上次重置于 %0 之前";
 "Latency" = "延迟";
-"Upload speed" = "上传速度";
-"Download speed" = "下载速度";
+"Jitter" = "抖动";
 "Address" = "地址";
 "WiFi network" = "WiFi网络";
 "Local IP changed" = "本地IP已变更";
@@ -429,16 +463,22 @@
 "New IP" = "新IP：%0";
 "Internet connection lost" = "互联网连接丢失";
 "Internet connection established" = "互联网连接已建立";
-"Show country code instead of emoji" = "显示国家代码，而不是表情符号"; // translategemma:4b
+"Show country code instead of emoji" = "显示国家代码而不是 emoji"; // gemma4:31b
+"DNS Server" = "DNS 服务器"; // qwen3.8:27b
+"Noise" = "噪声"; // qwen3.8:27b
+"Signal" = "信号"; // qwen3.8:27b
+"Speed" = "速度"; // qwen3.8:27b
+"Link speed" = "链路速度";
+"Network interface changed" = "网络接口已更改"; // qwen3.8:27b
+"WiFi network changed" = "WiFi 网络已更改"; // qwen3.8:27b
+"This will be visible in the text widget" = "这将在文本小部件中可见"; // qwen3.8:27b
 
 // Battery
-"Level" = "电量";
 "Source" = "电源";
 "AC Power" = "交流电";
 "Battery Power" = "电池";
 "Time" = "时间";
 "Health" = "健康度";
-"Amperage" = "电流";
 "Voltage" = "电压";
 "Cycles" = "循环数";
 "Temperature" = "温度";
@@ -449,7 +489,6 @@
 "Time to charge" = "充电所需时间";
 "Calculating" = "计算中";
 "Fully charged" = "已充满";
-"Not connected" = "未连接";
 "Low level notification" = "低电量通知";
 "High level notification" = "高电量通知";
 "Low battery" = "低电量";
@@ -461,21 +500,22 @@
 "Time and percentage" = "时间和百分比";
 "Time format" = "时间格式";
 "Hide additional information when full" = "电池充满后隐藏其他信息";
-"Last charge" = "最后一次充电";
-"Capacity" = "容量";
-"current / maximum / designed" = "当前容量 / 最大容量 / 设计容量";
-"Low power mode" = "低电量模式";
 "Percentage inside the icon" = "图标内百分比";
-"Colorize battery" = "启用彩色电池图标";
-"Charging current" = "充电电流";
-"Charging Voltage" = "充电电压";
 "Charger state inside the battery" = "在电池图标内显示充电器状态";
+"Max capacity" = "最大容量"; // gemma4:31b
+"Designed capacity" = "设计容量"; // gemma4:31b
+"On hold" = "暂停"; // gemma4:31b
+"On battery" = "电池供电"; // gemma4:31b
+"Plugged in" = "已连接电源"; // gemma4:31b
+"Charging" = "充电中"; // gemma4:31b
+"Level" = "级别"; // qwen3.8:27b
 
 // Bluetooth
-"Battery to show" = "显示的设备";
 "No Bluetooth devices are available" = "没有可用的蓝牙设备";
+"Bluetooth threshold" = "Bluetooth 阈值"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "时钟";
 "Time zone" = "时区";
 "Local" = "本地";
 "Calendar" = "日历";
@@ -485,6 +525,8 @@
 "Delete selected clock" = "删除选定的时钟";
 "Help with datetime format" = "日期时间格式帮助";
 "Sync with NTP server" = "与 NTP 服务器同步"; // translategemma:4b
+"Previous month" = "上个月"; // gemma4:31b
+"Next month" = "下个月"; // gemma4:31b
 
 // Colors
 "Based on utilization" = "基于利用率";
@@ -518,3 +560,25 @@
 "Pink" = "粉色";
 "Teal" = "蓝绿色";
 "Indigo" = "靛蓝色";
+
+// System Stats
+"Authorization" = "授权"; // qwen3.8:27b
+"Identificator" = "标识符"; // qwen3.8:27b
+"Plan" = "方案"; // qwen3.8:27b
+"Monitoring" = "监控"; // qwen3.8:27b
+"Modules" = "模块";
+"Control" = "控制"; // qwen3.8:27b
+"Update" = "更新"; // qwen3.8:27b
+"Sign in" = "登录"; // qwen3.8:27b
+"Sign out" = "退出登录"; // qwen3.8:27b
+"Deregister" = "注销"; // qwen3.8:27b
+"Hosts" = "主机"; // qwen3.8:27b
+"Machines" = "机器"; // qwen3.8:27b
+"No hosts yet" = "暂无主机"; // qwen3.8:27b
+"No machines yet" = "暂无机器"; // qwen3.8:27b
+"Get notified when a device goes offline or hits a threshold" = "设备离线或达到阈值时收到通知"; // qwen3.8:27b
+"It is not recommended to enable remote control unless you know what you are doing." = "不建议启用远程控制，除非您知道自己在做什么。"; // qwen3.8:27b
+"Live CPU, RAM, disk and network metrics" = "实时 CPU、RAM、磁盘和网络指标"; // qwen3.8:27b
+"Login to System Stats to see your devices" = "登录 System Stats 以查看您的设备"; // qwen3.8:27b
+"Monitor HTTP, ICMP and custom endpoints" = "监控 HTTP、ICMP 和自定义端点"; // qwen3.8:27b
+"Monitor and control your Macs from anywhere. Sign in to your System Stats account to see all your devices and hosts in one place." = "随时随地监控和控制你的 Mac。登录你的 System Stats 账户，即可在一个地方查看所有设备和主机。"; // qwen3.8:27b

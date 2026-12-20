@@ -21,6 +21,8 @@ class SettingsWindow: NSWindow, NSWindowDelegate, NSToolbarDelegate {
     private static let size: CGSize = CGSize(width: 720, height: 480)
     private static let frameAutosaveName = "eu.exelban.Stats.Settings.WindowFrame"
     
+    internal var onClose: (() -> Void)?
+    
     private let mainView: MainView = MainView(frame: NSRect(x: 0, y: 0, width: 540, height: 480))
     private let sidebarView: SidebarView = SidebarView(frame: NSRect(x: 0, y: 0, width: 180, height: 480))
     
@@ -29,15 +31,14 @@ class SettingsWindow: NSWindow, NSWindowDelegate, NSToolbarDelegate {
     
     private var toggleButton: NSControl? = nil
     private var activeModuleName: String? = nil
+    private var visibleModuleName: String? = nil
     private var settingsPreviewButton: NSView? = nil
-    
-    private var pauseState: Bool { Store.shared.bool(key: "pause", defaultValue: false) }
     
     init() {
         super.init(
             contentRect: NSRect(
-                x: NSScreen.main!.frame.width - SettingsWindow.size.width,
-                y: NSScreen.main!.frame.height - SettingsWindow.size.height,
+                x: 0,
+                y: 0,
                 width: SettingsWindow.size.width,
                 height: SettingsWindow.size.height
             ),
@@ -78,9 +79,16 @@ class SettingsWindow: NSWindow, NSWindowDelegate, NSToolbarDelegate {
             self.backgroundColor = .clear
         }
         self.isRestorable = true
+        self.isReleasedWhenClosed = false
+        self.delegate = self
         self.setFrameAutosaveName(SettingsWindow.frameAutosaveName)
         if !self.setFrameUsingName(SettingsWindow.frameAutosaveName) {
             self.positionCenter()
+        } else if self.frame.height > self.frame.width {
+            var frame = self.frame
+            frame.origin.y = frame.maxY - SettingsWindow.size.height
+            frame.size.height = SettingsWindow.size.height
+            self.setFrame(frame, display: false)
         }
         self.setIsVisible(false)
         self.minSize = NSSize(width: SettingsWindow.size.width, height: SettingsWindow.size.height-Constants.Popup.headerHeight)
@@ -89,23 +97,52 @@ class SettingsWindow: NSWindow, NSWindowDelegate, NSToolbarDelegate {
         windowController.window = self
         windowController.loadWindow()
         
-        NotificationCenter.default.addObserver(self, selector: #selector(menuCallback), name: .openModuleSettings, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(toggleSettingsHandler), name: .toggleSettings, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(externalModuleToggle), name: .toggleModule, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.menuCallback), name: .openModuleSettings, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.externalModuleToggle), name: .toggleModule, object: nil)
         
+        self.sidebarView.setModules(modules)
         self.sidebarView.openMenu("Dashboard")
     }
     
     deinit {
-        NotificationCenter.default.removeObserver(self, name: .toggleSettings, object: nil)
         NotificationCenter.default.removeObserver(self, name: .openModuleSettings, object: nil)
         NotificationCenter.default.removeObserver(self, name: .toggleModule, object: nil)
+    }
+    
+    func windowWillClose(_ notification: Notification) {
+        self.updateReaderVisibility(visible: false)
+        let onClose = self.onClose
+        DispatchQueue.main.async {
+            onClose?()
+        }
+    }
+    
+    override func setIsVisible(_ flag: Bool) {
+        super.setIsVisible(flag)
+        self.updateReaderVisibility(visible: flag && !self.isMiniaturized)
+    }
+    
+    func windowDidMiniaturize(_ notification: Notification) {
+        self.updateReaderVisibility(visible: false)
+    }
+    
+    func windowDidDeminiaturize(_ notification: Notification) {
+        self.updateReaderVisibility()
+    }
+    
+    private func updateReaderVisibility(visible: Bool? = nil) {
+        let name = (visible ?? (self.isVisible && !self.isMiniaturized)) ? self.activeModuleName : nil
+        guard name != self.visibleModuleName else { return }
+        self.visibleModuleName = name
+        var info: [String: Any] = ["state": name != nil]
+        if let name { info["module"] = name }
+        NotificationCenter.default.post(name: .openWindow, object: self, userInfo: info)
     }
     
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if event.type == NSEvent.EventType.keyDown && event.modifierFlags.contains(.command) {
             if event.keyCode == 12 || event.keyCode == 13 {
-                self.setIsVisible(false)
+                self.close()
                 return true
             } else if event.keyCode == 46 {
                 self.miniaturize(event)
@@ -159,50 +196,49 @@ class SettingsWindow: NSWindow, NSWindowDelegate, NSToolbarDelegate {
         return [.flexibleSpace, .previewButton, .toggleButton]
     }
     
-    @objc private func toggleSettingsHandler(_ notification: Notification) {
+    internal func open(module: String? = nil) {
         if !self.isVisible {
             self.setIsVisible(true)
-            self.makeKeyAndOrderFront(nil)
         }
-        if !self.isKeyWindow {
-            self.orderFrontRegardless()
-        }
+        NSApp.activate(ignoringOtherApps: true)
+        self.makeKeyAndOrderFront(nil)
         
-        if var name = notification.userInfo?["module"] as? String {
+        if var name = module {
             if name == "Combined modules" { name = "Dashboard" }
             self.sidebarView.openMenu(name)
         }
+        self.updateReaderVisibility()
     }
     
     @objc private func menuCallback(_ notification: Notification) {
         if let title = notification.userInfo?["module"] as? String {
             var view: NSView = NSView()
             if let detectedModule = modules.first(where: { $0.config.name == title }) {
-                if let v = detectedModule.window {
+                if let v = detectedModule.ensureSettingsWindow() {
                     view = v
                 }
                 self.activeModuleName = detectedModule.config.name
                 toggleNSControlState(self.toggleButton, state: detectedModule.enabled ? .on : .off)
                 self.toggleButton?.isHidden = false
                 self.settingsPreviewButton?.isHidden = !detectedModule.config.hasPreview
-                NotificationCenter.default.post(name: .openWindow, object: nil, userInfo: ["module": detectedModule.config.name, "state": true])
             } else if title == "Dashboard" {
+                self.activeModuleName = nil
                 view = self.dashboard
                 self.toggleButton?.isHidden = true
                 self.settingsPreviewButton?.isHidden = true
-                NotificationCenter.default.post(name: .openWindow, object: nil, userInfo: ["state": false])
             } else if title == "Settings" {
+                self.activeModuleName = nil
                 self.settings.viewWillAppear()
                 view = self.settings
                 self.toggleButton?.isHidden = true
                 self.settingsPreviewButton?.isHidden = true
-                NotificationCenter.default.post(name: .openWindow, object: nil, userInfo: ["state": false])
             }
             
             self.title = localizedString(title)
             
             self.mainView.setView(view)
             self.sidebarView.openMenu(title)
+            self.updateReaderVisibility()
         }
     }
     
@@ -219,17 +255,14 @@ class SettingsWindow: NSWindow, NSWindowDelegate, NSToolbarDelegate {
         }
     }
     
-    internal func setModules() {
-        self.sidebarView.setModules(modules)
-        if !self.pauseState && modules.filter({ $0.enabled != false && $0.available != false && !$0.menuBar.widgets.filter({ $0.isActive }).isEmpty }).isEmpty {
-            self.setIsVisible(true)
-        }
-    }
-    
     private func positionCenter() {
+        guard let screen = NSScreen.main else {
+            self.center()
+            return
+        }
         self.setFrameOrigin(NSPoint(
-            x: (NSScreen.main!.frame.width - SettingsWindow.size.width)/2,
-            y: ((NSScreen.main!.frame.height - SettingsWindow.size.height)/1.75)
+            x: (screen.frame.width - SettingsWindow.size.width)/2,
+            y: ((screen.frame.height - SettingsWindow.size.height)/1.75)
         ))
     }
 }
@@ -262,15 +295,15 @@ private class MainView: NSView {
         self.addSubview(self.container)
         
         NSLayoutConstraint.activate([
-            self.background.leadingAnchor.constraint(equalTo: leadingAnchor),
-            self.background.trailingAnchor.constraint(equalTo: trailingAnchor),
-            self.background.topAnchor.constraint(equalTo: topAnchor),
-            self.background.bottomAnchor.constraint(equalTo: bottomAnchor),
+            self.background.leadingAnchor.constraint(equalTo: self.leadingAnchor),
+            self.background.trailingAnchor.constraint(equalTo: self.trailingAnchor),
+            self.background.topAnchor.constraint(equalTo: self.topAnchor),
+            self.background.bottomAnchor.constraint(equalTo: self.bottomAnchor),
             
-            self.container.leadingAnchor.constraint(equalTo: leadingAnchor),
-            self.container.trailingAnchor.constraint(equalTo: trailingAnchor),
-            self.container.topAnchor.constraint(equalTo: topAnchor, constant: Constants.Popup.headerHeight*1.4),
-            self.container.bottomAnchor.constraint(equalTo: bottomAnchor)
+            self.container.leadingAnchor.constraint(equalTo: self.leadingAnchor),
+            self.container.trailingAnchor.constraint(equalTo: self.trailingAnchor),
+            self.container.topAnchor.constraint(equalTo: self.topAnchor, constant: Constants.Popup.headerHeight*1.4),
+            self.container.bottomAnchor.constraint(equalTo: self.bottomAnchor)
         ])
     }
     
@@ -338,22 +371,19 @@ private class SidebarView: NSStackView {
         additionalButtons.alignment = .centerY
         additionalButtons.spacing = 0
         
-        let pauseButton = self.makeButton(title: localizedString("Pause the Stats"), image: self.pauseState ? self.resumeIcon : self.pauseIcon, action: #selector(togglePause))
+        let pauseButton = self.makeButton(title: localizedString("Pause the Stats"), image: self.pauseState ? self.resumeIcon : self.pauseIcon, action: #selector(self.togglePause))
         self.pauseButton = pauseButton
         
-        additionalButtons.addArrangedSubview(self.makeButton(title: localizedString("Settings"), image: self.settingsIcon, action: #selector(openSettings)))
-        additionalButtons.addArrangedSubview(self.makeButton(title: localizedString("Support the application"), image: self.supportIcon, action: #selector(donate)))
-        additionalButtons.addArrangedSubview(self.makeButton(title: localizedString("Report a bug"), image: self.bugIcon, action: #selector(reportBug)))
+        additionalButtons.addArrangedSubview(self.makeButton(title: localizedString("Settings"), image: self.settingsIcon, action: #selector(self.openSettings)))
+        additionalButtons.addArrangedSubview(self.makeButton(title: localizedString("Support the application"), image: self.supportIcon, action: #selector(self.donate)))
+        additionalButtons.addArrangedSubview(self.makeButton(title: localizedString("Report a bug"), image: self.bugIcon, action: #selector(self.reportBug)))
         additionalButtons.addArrangedSubview(pauseButton)
-        additionalButtons.addArrangedSubview(self.makeButton(title: localizedString("Close application"), image: self.closeIcon, action: #selector(closeApp)))
-        
-        let emptySpace = NSView()
-        emptySpace.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        additionalButtons.addArrangedSubview(self.makeButton(title: localizedString("Close application"), image: self.closeIcon, action: #selector(self.closeApp)))
         
         self.addArrangedSubview(self.scrollView)
         self.addArrangedSubview(additionalButtons)
         
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForPause), name: .pause, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForPause), name: .pause, object: nil)
     }
     
     deinit {
@@ -413,11 +443,14 @@ private class SidebarView: NSStackView {
     
     private func supportView() -> NSViewController {
         let vc: NSViewController = NSViewController(nibName: nil, bundle: nil)
-        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: 180, height: 54))
+        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: 220, height: 54))
         view.spacing = 10
         view.edgeInsets = NSEdgeInsets(top: 0, left: 15, bottom: 0, right: 0)
         view.orientation = .horizontal
         
+        let systemStats = SupportButtonView(name: "System Stats", image: "Stats", action: {
+            NSWorkspace.shared.open(URL(string: "https://www.system-stats.com")!)
+        })
         let github = SupportButtonView(name: "GitHub Sponsors", image: "github", action: {
             NSWorkspace.shared.open(URL(string: "https://github.com/sponsors/exelban")!)
         })
@@ -431,6 +464,7 @@ private class SidebarView: NSStackView {
             NSWorkspace.shared.open(URL(string: "https://patreon.com/exelban")!)
         })
         
+        view.addArrangedSubview(systemStats)
         view.addArrangedSubview(github)
         view.addArrangedSubview(paypal)
         view.addArrangedSubview(koFi)
@@ -445,7 +479,7 @@ private class SidebarView: NSStackView {
     }
     
     @objc private func reportBug() {
-        NSWorkspace.shared.open(URL(string: "https://github.com/exelban/stats/issues/new?template=bug_report.md")!)
+        NSWorkspace.shared.open(URL(string: "https://github.com/exelban/stats/issues/new?template=bug_report.yml")!)
     }
     
     @objc private func donate(_ sender: NSButton) {

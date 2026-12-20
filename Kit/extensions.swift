@@ -12,13 +12,165 @@
 import Cocoa
 import Carbon
 
+internal final class RegexCache {
+    static let shared = RegexCache()
+    
+    private var cache: [String: NSRegularExpression] = [:]
+    private let lock = NSLock()
+    
+    func regex(_ pattern: String, options: NSRegularExpression.Options = []) -> NSRegularExpression? {
+        let key = "\(options.rawValue):\(pattern)"
+        
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        
+        if let cached = self.cache[key] {
+            return cached
+        }
+        
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: options) else {
+            return nil
+        }
+        self.cache[key] = regex
+        return regex
+    }
+}
+
+internal final class FormatterCache {
+    static let shared = FormatterCache()
+    
+    private var byteCount: [ByteCountFormatter.CountStyle: ByteCountFormatter] = [:]
+    private var number: [Int: NumberFormatter] = [:]
+    private var measurement: [Int: MeasurementFormatter] = [:]
+    private let lock = NSLock()
+    
+    func readableMemory(_ bytes: Int64, style: ByteCountFormatter.CountStyle) -> String {
+        if bytes == 0 {
+            return "0 KB"
+        }
+        
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        
+        let formatter: ByteCountFormatter
+        if let cached = self.byteCount[style] {
+            formatter = cached
+        } else {
+            formatter = ByteCountFormatter()
+            formatter.countStyle = style
+            formatter.includesUnit = true
+            formatter.isAdaptive = true
+            self.byteCount[style] = formatter
+        }
+        return formatter.string(fromByteCount: bytes)
+    }
+    
+    func decimal(_ value: Double, fractionDigits: Int) -> String? {
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        
+        let formatter: NumberFormatter
+        if let cached = self.number[fractionDigits] {
+            formatter = cached
+        } else {
+            formatter = NumberFormatter()
+            formatter.numberStyle = .decimal
+            formatter.decimalSeparator = "."
+            formatter.usesGroupingSeparator = false
+            formatter.minimumFractionDigits = fractionDigits
+            formatter.maximumFractionDigits = fractionDigits
+            
+            self.number[fractionDigits] = formatter
+        }
+        return formatter.string(from: NSNumber(value: value))
+    }
+    
+    func temperature(_ measurement: Measurement<UnitTemperature>, fractionDigits: Int) -> String {
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        
+        let formatter: MeasurementFormatter
+        if let cached = self.measurement[fractionDigits] {
+            formatter = cached
+        } else {
+            formatter = MeasurementFormatter()
+            formatter.locale = Locale(identifier: "en_US")
+            formatter.numberFormatter.maximumFractionDigits = fractionDigits
+            if fractionDigits != 0 {
+                formatter.numberFormatter.minimumFractionDigits = fractionDigits
+            }
+            formatter.unitOptions = .providedUnit
+            self.measurement[fractionDigits] = formatter
+        }
+        return formatter.string(from: measurement)
+    }
+}
+
+internal final class WidgetTextCache {
+    struct Entry {
+        let string: NSAttributedString
+        let width: CGFloat
+    }
+    
+    private var cache: [String: Entry] = [:]
+    private let lock = NSLock()
+    private let limit: Int
+    
+    init(limit: Int = 128) {
+        self.limit = limit
+    }
+    
+    func entry(_ value: String, key: String, attributes: () -> [NSAttributedString.Key: Any]) -> Entry {
+        let cacheKey = "\(key)|\(value)"
+        
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        
+        if let cached = self.cache[cacheKey] {
+            return cached
+        }
+        if self.cache.count >= self.limit {
+            self.cache.removeAll(keepingCapacity: true)
+        }
+        
+        let string = NSAttributedString(string: value, attributes: attributes())
+        let entry = Entry(string: string, width: string.size().width)
+        self.cache[cacheKey] = entry
+        return entry
+    }
+    
+    func invalidate() {
+        self.lock.lock()
+        self.cache.removeAll(keepingCapacity: true)
+        self.lock.unlock()
+    }
+}
+
+public final class ProcessIconCache {
+    public static let shared = ProcessIconCache()
+    
+    private let cache = NSCache<NSNumber, NSImage>()
+    
+    init() {
+        self.cache.countLimit = 256
+    }
+    
+    public func icon(for pid: Int) -> NSImage {
+        let key = NSNumber(value: pid)
+        if let cached = self.cache.object(forKey: key) {
+            return cached
+        }
+        let icon = NSRunningApplication(processIdentifier: pid_t(pid))?.icon ?? Constants.defaultProcessIcon
+        self.cache.setObject(icon, forKey: key)
+        return icon
+    }
+}
+
 extension String: @retroactive LocalizedError {
     public var errorDescription: String? { return self }
     
-    public var nilIfEmpty: String? { self.isEmpty ? nil : self }
-    
     public var digits: String {
-        return components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+        return self.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
     }
     
     public func widthOfString(usingFont font: NSFont) -> CGFloat {
@@ -33,36 +185,33 @@ extension String: @retroactive LocalizedError {
     }
     
     public func findAndCrop(pattern: String) -> (cropped: String, remain: String) {
-        do {
-            let regex = try NSRegularExpression(pattern: pattern)
-            let range = NSRange(self.startIndex..., in: self)
-            
-            if let match = regex.firstMatch(in: self, options: [], range: range) {
-                if let range = Range(match.range, in: self) {
-                    let cropped = String(self[range]).trimmingCharacters(in: .whitespaces)
-                    let remaining = self.replacingOccurrences(of: cropped, with: "", options: .regularExpression).trimmingCharacters(in: .whitespaces)
-                    return (cropped, remaining)
-                }
+        guard let regex = RegexCache.shared.regex(pattern) else {
+            return ("", self)
+        }
+        let range = NSRange(self.startIndex..., in: self)
+        
+        if let match = regex.firstMatch(in: self, options: [], range: range) {
+            if let range = Range(match.range, in: self) {
+                let cropped = String(self[range]).trimmingCharacters(in: .whitespaces)
+                var remaining = self
+                remaining.removeSubrange(range)
+                return (cropped, remaining.trimmingCharacters(in: .whitespaces))
             }
-        } catch {
-            print("Error creating regex: \(error.localizedDescription)")
         }
         
         return ("", self)
     }
     
     public func find(pattern: String) -> String {
-        do {
-            let regex = try NSRegularExpression(pattern: pattern)
-            let stringRange = NSRange(location: 0, length: self.utf16.count)
-            
-            if let searchRange = regex.firstMatch(in: self, options: [], range: stringRange) {
-                let start = self.index(self.startIndex, offsetBy: searchRange.range.lowerBound)
-                let end = self.index(self.startIndex, offsetBy: searchRange.range.upperBound)
-                let value  = String(self[start..<end]).trimmingCharacters(in: .whitespaces)
-                return value.trimmingCharacters(in: .whitespaces)
-            }
-        } catch {}
+        guard let regex = RegexCache.shared.regex(pattern) else {
+            return ""
+        }
+        let stringRange = NSRange(self.startIndex..., in: self)
+        
+        if let searchRange = regex.firstMatch(in: self, options: [], range: stringRange),
+           let matchRange = Range(searchRange.range, in: self) {
+            return String(self[matchRange]).trimmingCharacters(in: .whitespaces)
+        }
         
         return ""
     }
@@ -89,17 +238,15 @@ extension String: @retroactive LocalizedError {
     }
     
     public func removedRegexMatches(pattern: String, replaceWith: String = "") -> String {
-        do {
-            let regex = try NSRegularExpression(pattern: pattern, options: NSRegularExpression.Options.caseInsensitive)
-            let range = NSRange(location: 0, length: self.count)
-            return regex.stringByReplacingMatches(in: self, options: [], range: range, withTemplate: replaceWith)
-        } catch {
+        guard let regex = RegexCache.shared.regex(pattern, options: .caseInsensitive) else {
             return self
         }
+        let range = NSRange(location: 0, length: self.count)
+        return regex.stringByReplacingMatches(in: self, options: [], range: range, withTemplate: replaceWith)
     }
     
     func removingWhitespaces() -> String {
-        return components(separatedBy: .whitespaces).joined()
+        return self.components(separatedBy: .whitespaces).joined()
     }
 }
 
@@ -163,6 +310,20 @@ public extension Double {
         }
     }
     
+    func batteryColorV2(lowPowerMode: Bool = false) -> NSColor {
+        if lowPowerMode {
+            return NSColor.systemOrange
+        }
+        switch self {
+        case 0.2...0.4:
+            return NSColor.systemOrange
+        case 0.4...1:
+            return NSColor.systemGreen
+        default:
+            return NSColor.systemRed
+        }
+    }
+    
     func secondsToHoursMinutesSeconds() -> (Int, Int) {
         let mins = (self.truncatingRemainder(dividingBy: 3600)) / 60
         return (Int(self / 3600), Int(mins))
@@ -206,78 +367,12 @@ public extension Double {
 
 public extension NSView {
     var isDarkMode: Bool {
-        switch effectiveAppearance.name {
+        switch self.effectiveAppearance.name {
         case .darkAqua, .vibrantDark, .accessibilityHighContrastDarkAqua, .accessibilityHighContrastVibrantDark:
             return true
         default:
             return false
         }
-    }
-    
-    func toggleSettingRow(title: String, action: Selector, state: Bool) -> NSView {
-        let view: NSStackView = NSStackView()
-        view.translatesAutoresizingMaskIntoConstraints = false
-        view.heightAnchor.constraint(equalToConstant: Constants.Settings.row).isActive = true
-        view.orientation = .horizontal
-        view.alignment = .centerY
-        view.distribution = .fill
-        view.spacing = 0
-        
-        let titleField: NSTextField = LabelField(frame: NSRect(x: 0, y: 0, width: 0, height: 0), title)
-        titleField.font = NSFont.systemFont(ofSize: 12, weight: .regular)
-        titleField.textColor = .textColor
-        
-        let state: NSControl.StateValue = state ? .on : .off
-        var toggle: NSControl = NSControl()
-        if #available(OSX 10.15, *) {
-            let switchButton = NSSwitch()
-            switchButton.state = state
-            switchButton.action = action
-            switchButton.target = self
-            
-            toggle = switchButton
-        } else {
-            let button: NSButton = NSButton()
-            button.setButtonType(.switch)
-            button.state = state
-            button.title = ""
-            button.action = action
-            button.isBordered = false
-            button.isTransparent = false
-            button.target = self
-            button.wantsLayer = true
-            
-            toggle = button
-        }
-        
-        view.addArrangedSubview(titleField)
-        view.addArrangedSubview(NSView())
-        view.addArrangedSubview(toggle)
-        
-        return view
-    }
-    
-    func selectSettingsRow(title: String, action: Selector, items: [KeyValue_p], selected: String) -> NSView {
-        let view = NSStackView()
-        view.translatesAutoresizingMaskIntoConstraints = false
-        view.heightAnchor.constraint(equalToConstant: Constants.Settings.row).isActive = true
-        view.orientation = .horizontal
-        view.alignment = .centerY
-        view.distribution = .fill
-        view.spacing = 0
-        
-        let titleField: NSTextField = LabelField(frame: NSRect(x: 0, y: 0, width: 0, height: 0), title)
-        titleField.font = NSFont.systemFont(ofSize: 12, weight: .regular)
-        titleField.textColor = .textColor
-        
-        let select: NSPopUpButton = selectView(action: action, items: items, selected: selected)
-        select.sizeToFit()
-        
-        view.addArrangedSubview(titleField)
-        view.addArrangedSubview(NSView())
-        view.addArrangedSubview(select)
-        
-        return view
     }
     
     func selectView(action: Selector, items: [KeyValue_p], selected: String) -> NSPopUpButton {
@@ -301,6 +396,10 @@ public extension NSView {
         select.menu = menu
         
         return select
+    }
+    
+    func colorSelectView(action: Selector, items: [SColor], selected: String) -> NSView {
+        return SColorSelectView(target: self, action: action, items: items, selected: selected)
     }
     
     func switchView(action: Selector, state: Bool) -> NSSwitch {
@@ -337,7 +436,7 @@ public extension NSView {
         return button
     }
     
-    func textView(_ value: String, alignment: NSTextAlignment = .left) -> NSTextField {
+    func textView(_ value: String, alignment: NSTextAlignment = .natural) -> NSTextField {
         let field: NSTextField = TextView()
         field.font = NSFont.systemFont(ofSize: 13, weight: .regular)
         field.stringValue = value
@@ -374,6 +473,110 @@ public extension NSView {
     }
 }
 
+private class SColorSelectView: NSStackView {
+    private static let customKey = "custom"
+    
+    private weak var callbackTarget: NSObject?
+    private let callbackAction: Selector
+    private let select: NSPopUpButton = NSPopUpButton(frame: NSRect(x: 0, y: 4, width: 50, height: 28))
+    private let colorWell: NSColorWell = NSColorWell(frame: NSRect(x: 0, y: 0, width: 28, height: 24))
+    private var customItem: NSMenuItem?
+    
+    init(target: NSObject, action: Selector, items: [SColor], selected: String) {
+        self.callbackTarget = target
+        self.callbackAction = action
+        
+        super.init(frame: .zero)
+        
+        let selectedColor = SColor.fromString(selected)
+        self.orientation = .horizontal
+        self.alignment = .centerY
+        self.spacing = 6
+        
+        self.select.target = self
+        self.select.action = #selector(self.selectColor)
+        self.select.menu = self.menu(items: items, selected: selectedColor)
+        self.select.sizeToFit()
+        
+        if selectedColor.isCustom {
+            self.select.select(self.customItem)
+        }
+        
+        self.colorWell.color = selectedColor.additional as? NSColor ?? NSColor.controlAccentColor
+        self.colorWell.target = self
+        self.colorWell.action = #selector(self.changeCustomColor)
+        self.colorWell.widthAnchor.constraint(equalToConstant: 28).isActive = true
+        self.colorWell.heightAnchor.constraint(equalToConstant: 24).isActive = true
+        
+        self.addArrangedSubview(self.select)
+        self.addArrangedSubview(self.colorWell)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    private func menu(items: [SColor], selected: SColor) -> NSMenu {
+        let menu = NSMenu()
+        items.forEach { (item) in
+            if item.key.contains("separator") {
+                menu.addItem(NSMenuItem.separator())
+            } else {
+                let menuItem = NSMenuItem(title: localizedString(item.value), action: nil, keyEquivalent: "")
+                menuItem.representedObject = item.key
+                menuItem.state = selected.key == item.key ? .on : .off
+                menu.addItem(menuItem)
+            }
+        }
+        
+        menu.addItem(NSMenuItem.separator())
+        let customItem = NSMenuItem(title: localizedString("Custom..."), action: nil, keyEquivalent: "")
+        customItem.representedObject = SColorSelectView.customKey
+        customItem.state = selected.isCustom ? .on : .off
+        menu.addItem(customItem)
+        self.customItem = customItem
+        
+        return menu
+    }
+    
+    @objc private func selectColor(_ sender: NSPopUpButton) {
+        guard let key = sender.selectedItem?.representedObject as? String else { return }
+        if key == SColorSelectView.customKey {
+            self.updateMenuState(selectedKey: key)
+            self.select.select(self.customItem)
+            self.colorWell.activate(true)
+            NSColorPanel.shared.orderFront(nil)
+            return
+        }
+        
+        let color = SColor.fromString(key)
+        if let nsColor = color.additional as? NSColor {
+            self.colorWell.color = nsColor
+        }
+        self.updateMenuState(selectedKey: key)
+        self.send(key)
+    }
+    
+    @objc private func changeCustomColor(_ sender: NSColorWell) {
+        self.updateMenuState(selectedKey: SColorSelectView.customKey)
+        self.select.select(self.customItem)
+        self.send(SColor.custom(sender.color).key)
+    }
+    
+    private func updateMenuState(selectedKey: String) {
+        self.select.menu?.items.forEach { (item) in
+            guard let key = item.representedObject as? String else { return }
+            item.state = key == selectedKey ? .on : .off
+        }
+    }
+    
+    private func send(_ key: String) {
+        let item = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        item.representedObject = key
+        _ = self.callbackTarget?.perform(self.callbackAction, with: item)
+    }
+}
+
 public class NSButtonWithPadding: NSButton {
     public var horizontalPadding: CGFloat = 0
     public var verticalPadding: CGFloat = 0
@@ -407,7 +610,7 @@ public class TextView: NSTextField {
 
 public extension OperatingSystemVersion {
     func getFullVersion(separator: String = ".") -> String {
-        return "\(majorVersion)\(separator)\(minorVersion)\(separator)\(patchVersion)"
+        return "\(self.majorVersion)\(separator)\(self.minorVersion)\(separator)\(self.patchVersion)"
     }
 }
 
@@ -418,6 +621,46 @@ extension URL {
 }
 
 public extension NSColor {
+    convenience init?(hex: String) {
+        var value = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        if value.hasPrefix("#") {
+            value.removeFirst()
+        }
+        guard value.count == 6 || value.count == 8, let intValue = UInt32(value, radix: 16) else {
+            return nil
+        }
+        
+        let red: CGFloat
+        let green: CGFloat
+        let blue: CGFloat
+        let alpha: CGFloat
+        if value.count == 8 {
+            red = CGFloat((intValue >> 24) & 0xff) / 255
+            green = CGFloat((intValue >> 16) & 0xff) / 255
+            blue = CGFloat((intValue >> 8) & 0xff) / 255
+            alpha = CGFloat(intValue & 0xff) / 255
+        } else {
+            red = CGFloat((intValue >> 16) & 0xff) / 255
+            green = CGFloat((intValue >> 8) & 0xff) / 255
+            blue = CGFloat(intValue & 0xff) / 255
+            alpha = 1
+        }
+        
+        self.init(deviceRed: red, green: green, blue: blue, alpha: alpha)
+    }
+    
+    var hexString: String {
+        guard let color = self.usingColorSpace(.deviceRGB) else {
+            return "#000000FF"
+        }
+        
+        let red = Int((color.redComponent * 255).rounded())
+        let green = Int((color.greenComponent * 255).rounded())
+        let blue = Int((color.blueComponent * 255).rounded())
+        let alpha = Int((color.alphaComponent * 255).rounded())
+        return String(format: "#%02X%02X%02X%02X", red, green, blue, alpha)
+    }
+    
     func grayscaled() -> NSColor {
         guard let space = CGColorSpace(name: CGColorSpace.extendedGray),
               let cg = self.cgColor.converted(to: space, intent: .perceptual, options: nil),
@@ -448,6 +691,7 @@ open class ScrollableStackView: NSView {
         self.clipView.drawsBackground = false
         
         self.stackView.orientation = orientation
+        self.stackView.setHuggingPriority(.defaultHigh, for: orientation == .vertical ? .horizontal : .vertical)
         self.stackView.translatesAutoresizingMaskIntoConstraints = false
         
         self.scrollView.translatesAutoresizingMaskIntoConstraints = false
@@ -497,7 +741,7 @@ extension NSTextView {
         let commandShiftKey = NSEvent.ModifierFlags.command.rawValue | NSEvent.ModifierFlags.shift.rawValue
         if event.type == NSEvent.EventType.keyDown {
             if (event.modifierFlags.rawValue & NSEvent.ModifierFlags.deviceIndependentFlagsMask.rawValue) == commandKey {
-                switch event.charactersIgnoringModifiers! {
+                switch event.charactersIgnoringModifiers ?? "" {
                 case "x":
                     if NSApp.sendAction(#selector(NSText.cut(_:)), to: nil, from: self) { return true }
                 case "c":
@@ -523,13 +767,13 @@ extension NSTextView {
 
 public extension Data {
     var socketAddress: sockaddr {
-        return withUnsafeBytes { $0.load(as: sockaddr.self) }
+        return self.withUnsafeBytes { $0.load(as: sockaddr.self) }
     }
 }
 
 public extension Date {
     func convertToTimeZone(_ timeZone: TimeZone) -> Date {
-        return addingTimeInterval(TimeInterval(timeZone.secondsFromGMT(for: self) - TimeZone.current.secondsFromGMT(for: self)))
+        return self.addingTimeInterval(TimeInterval(timeZone.secondsFromGMT(for: self) - TimeZone.current.secondsFromGMT(for: self)))
     }
     
     func currentTimeSeconds() -> Int {
@@ -582,7 +826,10 @@ extension CGFloat {
 }
 
 public class KeyboardShartcutView: NSStackView {
+    internal static let recordingChanged = Notification.Name("popupShortcutRecordingChanged")
+    
     private let callback: (_ value: [UInt16]) -> Void
+    private let modifierKeys: [UInt16]?
     
     private var startIcon: NSImage { iconFromSymbol(name: "record.circle", scale: .large) }
     private var stopIcon: NSImage { iconFromSymbol(name: "stop.circle.fill", scale: .large) }
@@ -591,14 +838,15 @@ public class KeyboardShartcutView: NSStackView {
     private var startButton: NSButton? = nil
     private var stopButton: NSButton? = nil
     
-    private var recording: Bool = false
     private var keyCodes: [UInt16] = []
     private var value: [UInt16] = []
-    private var interaction: Bool = false
+    private var pendingValue: [UInt16] = []
+    private var monitor: Any? = nil
     
-    public init(callback: @escaping (_ value: [UInt16]) -> Void, value: [UInt16]) {
+    public init(callback: @escaping (_ value: [UInt16]) -> Void, value: [UInt16], modifierKeys: [UInt16]? = nil) {
         self.callback = callback
         self.value = value
+        self.modifierKeys = modifierKeys
         
         super.init(frame: NSRect.zero)
         self.orientation = .horizontal
@@ -609,8 +857,8 @@ public class KeyboardShartcutView: NSStackView {
         valueField.textColor = .textColor
         valueField.alignment = .center
         
-        let startButton = buttonIconView(#selector(self.startListening), icon: self.startIcon, height: 15)
-        let stopButton = buttonIconView(#selector(self.stopListening), icon: self.stopIcon, height: 15)
+        let startButton = self.buttonIconView(#selector(self.startListening), icon: self.startIcon, height: 15)
+        let stopButton = self.buttonIconView(#selector(self.stopListening), icon: self.stopIcon, height: 15)
         
         self.addArrangedSubview(valueField)
         self.addArrangedSubview(startButton)
@@ -618,60 +866,100 @@ public class KeyboardShartcutView: NSStackView {
         self.valueField = valueField
         self.startButton = startButton
         self.stopButton = stopButton
-        
-        NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
-            self?.handleKeyEvent(event)
-            return event
-        }
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
+    deinit {
+        self.removeMonitor()
+    }
+    
+    public override func viewDidHide() {
+        super.viewDidHide()
+        self.cancelListening()
+    }
+    
+    public override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if self.window == nil { self.cancelListening() }
+    }
+    
     @objc private func startListening() {
-        guard AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary) else { return }
+        guard let window = self.window, self.monitor == nil else { return }
+        let monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
+            guard let self, event.window == self.window else { return event }
+            self.handleKeyEvent(event)
+            return self.modifierKeys == nil && event.type == .keyDown ? nil : event
+        }
+        guard let monitor else { return }
+        self.monitor = monitor
+        NotificationCenter.default.addObserver(self, selector: #selector(self.cancelListening), name: NSWindow.didResignKeyNotification, object: window)
+        if self.modifierKeys == nil {
+            NotificationCenter.default.post(name: Self.recordingChanged, object: true)
+        }
         if let btn = self.stopButton {
             self.startButton?.removeFromSuperview()
             self.addArrangedSubview(btn)
         }
         self.valueField?.stringValue = localizedString("Listening...")
         self.keyCodes = []
-        self.recording = true
+        self.pendingValue = []
     }
     
     @objc private func stopListening() {
+        self.value = self.pendingValue
+        self.callback(self.value)
+        self.cancelListening()
+    }
+    
+    @objc private func cancelListening() {
+        guard self.monitor != nil else { return }
+        self.removeMonitor()
         if let btn = self.startButton {
             self.stopButton?.removeFromSuperview()
             self.addArrangedSubview(btn)
         }
-        
-        if self.keyCodes.isEmpty && !self.interaction {
-            self.value = []
-            self.valueField?.stringValue = localizedString("Disabled")
+        self.valueField?.stringValue = self.value.isEmpty ? localizedString("Disabled") : self.parseValue(self.value)
+    }
+    
+    private func removeMonitor() {
+        guard let monitor = self.monitor else { return }
+        NSEvent.removeMonitor(monitor)
+        self.monitor = nil
+        NotificationCenter.default.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
+        if self.modifierKeys == nil {
+            NotificationCenter.default.post(name: Self.recordingChanged, object: false)
         }
-        
-        self.recording = false
-        self.interaction = false
-        self.callback(self.value)
     }
     
     private func handleKeyEvent(_ event: NSEvent) {
-        guard self.recording else { return }
-        self.interaction = true
+        if self.pendingValue.isEmpty { self.pendingValue = self.value }
+        if self.modifierKeys != nil && event.type != .flagsChanged { return }
         
-        if event.type == .flagsChanged {
-            self.keyCodes = []
-            if event.modifierFlags.contains(.control) { self.keyCodes.append(59) }
-            if event.modifierFlags.contains(.shift) { self.keyCodes.append(60) }
-            if event.modifierFlags.contains(.command) { self.keyCodes.append(55) }
-            if event.modifierFlags.contains(.option) { self.keyCodes.append(58) }
+        let previousCount = self.keyCodes.count
+        self.keyCodes = []
+        if event.modifierFlags.contains(.control) { self.keyCodes.append(59) }
+        if event.modifierFlags.contains(.shift) { self.keyCodes.append(60) }
+        if event.modifierFlags.contains(.command) { self.keyCodes.append(55) }
+        if event.modifierFlags.contains(.option) { self.keyCodes.append(58) }
+        
+        if let modifierKeys = self.modifierKeys {
+            if !self.keyCodes.isEmpty && self.keyCodes.count >= previousCount && self.keyCodes.allSatisfy({ modifierKeys.contains($0) }) {
+                self.pendingValue = self.keyCodes
+            }
         } else if event.type == .keyDown {
             self.keyCodes.append(event.keyCode)
-            self.value = self.keyCodes
+            guard PopupHotKey(self.keyCodes) != nil else {
+                self.pendingValue = self.value
+                self.valueField?.stringValue = localizedString("Unavailable")
+                return
+            }
+            self.pendingValue = self.keyCodes
         }
         
-        let list = self.keyCodes.isEmpty ? self.value : self.keyCodes
+        let list = self.modifierKeys != nil || self.keyCodes.isEmpty ? self.pendingValue : self.keyCodes
         self.valueField?.stringValue = self.parseValue(list)
     }
     

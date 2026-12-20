@@ -28,11 +28,19 @@ public struct version_s {
 }
 
 internal struct Version {
-    var major: Int = 0
-    var minor: Int = 0
-    var patch: Int = 0
+    let number: (major: Int, minor: Int, patch: Int)
+    let beta: Int?
     
-    var beta: Int? = nil
+    init(_ value: String) {
+        let parts = value.replacingOccurrences(of: "v", with: "").condenseWhitespace().components(separatedBy: "-")
+        let numbers = parts[0].split(separator: ".").map { Int($0) ?? 0 }
+        self.number = (
+            numbers.first ?? 0,
+            numbers.indices.contains(1) ? numbers[1] : 0,
+            numbers.indices.contains(2) ? numbers[2] : 0
+        )
+        self.beta = parts.dropFirst().last.map { Int($0.replacingOccurrences(of: "beta", with: "")) ?? 0 }
+    }
 }
 
 public class Updater {
@@ -67,11 +75,11 @@ public class Updater {
     }
     
     deinit {
-        observation?.invalidate()
+        self.observation?.invalidate()
     }
     
     public func check(force: Bool = false, completion: @escaping (_ result: version_s?, _ error: Error?) -> Void) {
-        if !isConnectedToNetwork() {
+        if !self.isConnectedToNetwork() {
             completion(nil, "No internet connection")
             return
         }
@@ -125,7 +133,7 @@ public class Updater {
                 guard let jsonArray = jsonResponse as? [String: Any],
                       let lastVersion = jsonArray["tag_name"] as? String,
                       let assets = jsonArray["assets"] as? [[String: Any]],
-                      let asset = assets.first(where: {$0["name"] as! String == "\(self.appName).dmg"}),
+                      let asset = assets.first(where: {$0["name"] as? String == "\(self.appName).dmg"}),
                       let downloadURL = asset["browser_download_url"] as? String else {
                     completion(nil, "parse json")
                     return
@@ -174,10 +182,7 @@ public class Updater {
             completion("DMG not found at \(dmg)")
             return
         }
-        if !FileManager.default.isWritableFile(atPath: pwd) {
-            completion("has no write permission on \(pwd)")
-            return
-        }
+        let needsElevation = !FileManager.default.isWritableFile(atPath: pwd)
         
         let diff = (Int(Date().timeIntervalSince1970) - self.lastInstallTS) / 60
         if diff <= 3 {
@@ -242,14 +247,29 @@ public class Updater {
         
         print("Script staged at \(scriptDst)")
         
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/bin/bash")
-        task.arguments = [scriptDst, "--app", pwd, "--dmg", dmg, "--mount", mountPoint]
-        do {
-            try task.run()
-        } catch {
-            completion("failed to launch updater: \(error)")
-            return
+        let scriptArgs = [
+            scriptDst, "--app", pwd, "--dmg", dmg, "--mount", mountPoint,
+            "--user", String(getuid()), "--pid", String(getpid())
+        ]
+        
+        if needsElevation {
+            if let err = self.runElevated("/bin/bash", args: scriptArgs) {
+                _ = self.runProcess("/usr/bin/hdiutil", ["detach", mountPoint, "-force"])
+                try? FileManager.default.removeItem(atPath: scriptDst)
+                try? FileManager.default.removeItem(atPath: mountPoint)
+                completion("elevated install failed: \(err)")
+                return
+            }
+        } else {
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/bin/bash")
+            task.arguments = scriptArgs
+            do {
+                try task.run()
+            } catch {
+                completion("failed to launch updater: \(error)")
+                return
+            }
         }
         
         print("Run updater.sh with app: \(pwd) and dmg: \(dmg)")
@@ -308,6 +328,47 @@ public class Updater {
             return nil
         }
         return dict[kSecCodeInfoTeamIdentifier as String] as? String
+    }
+    
+    private func runElevated(_ tool: String, args: [String]) -> String? {
+        var authRef: AuthorizationRef?
+        let createStatus = AuthorizationCreate(nil, nil, [], &authRef)
+        guard createStatus == errAuthorizationSuccess, let authRef else {
+            return "AuthorizationCreate failed (\(createStatus))"
+        }
+        defer { AuthorizationFree(authRef, [.destroyRights]) }
+        
+        // AuthorizationExecuteWithPrivileges is deprecated since 10.7 but still functional;
+        // resolve via dlsym to avoid the compile-time deprecation warning.
+        typealias AEWPFn = @convention(c) (
+            AuthorizationRef,
+            UnsafePointer<CChar>,
+            AuthorizationFlags,
+            UnsafePointer<UnsafeMutablePointer<CChar>?>,
+            UnsafeMutablePointer<UnsafeMutablePointer<FILE>?>?
+        ) -> OSStatus
+        guard let sym = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "AuthorizationExecuteWithPrivileges") else {
+            return "AuthorizationExecuteWithPrivileges unavailable"
+        }
+        let aewp = unsafeBitCast(sym, to: AEWPFn.self)
+        
+        var cArgs: [UnsafeMutablePointer<CChar>?] = args.map { strdup($0) }
+        cArgs.append(nil)
+        defer { cArgs.forEach { free($0) } }
+        
+        let result: OSStatus = tool.withCString { toolPtr in
+            cArgs.withUnsafeMutableBufferPointer { buf in
+                aewp(authRef, toolPtr, [], buf.baseAddress!, nil)
+            }
+        }
+        
+        if result == errAuthorizationCanceled {
+            return "user canceled"
+        }
+        if result != errAuthorizationSuccess {
+            return "AuthorizationExecuteWithPrivileges failed (\(result))"
+        }
+        return nil
     }
     
     private func runProcess(_ launch: String, _ args: [String]) -> (output: String, error: String, exit: Int32) {

@@ -50,7 +50,6 @@
 "Characters" = "Caractères";
 "Short" = "Court";
 "Long" = "Long";
-"Statistics" = "Statistiques";
 "Max" = "Max";
 "Min" = "Min";
 "Reset" = "Réinitialiser";
@@ -59,7 +58,6 @@
 "Center alignment" = "Centré";
 "Right alignment" = "Droite";
 "Dashboard" = "Tableau de bord";
-"Enabled" = "Activé";
 "Disabled" = "Désactivé";
 "Silent" = "Silencieux";
 "Units" = "Unités";
@@ -67,10 +65,9 @@
 "Scaling" = "Échelle";
 "Linear" = "Linéaire";
 "Square" = "Carré";
-"Cube" = "Cube";
+"Cube" = "Cubique"; // gemma4:31b-it-qat
 "Logarithmic" = "Logarithmique";
 "Fixed scale" = "Fixe";
-"Cores" = "Cœurs";
 "Core" = "Cœur";
 "Settings" = "Paramètres";
 "Name" = "Nom";
@@ -83,16 +80,18 @@
 "2 minutes" = "2 minutes";
 "3 minutes" = "3 minutes";
 "10 minutes" = "10 minutes";
-"Import" = "Importer"; // translategemma:4b
-"Export" = "Exporter"; // translategemma:4b
 "Separator" = "Séparateur"; // translategemma:4b
-"Read" = "Lire"; // translategemma:4b
-"Write" = "Écrire"; // translategemma:4b
+"Read" = "Lecture"; // gemma4:31b
+"Write" = "Écriture"; // gemma4:31b
 "Frequency" = "Fréquence"; // translategemma:4b
 "Save" = "Enregistrer"; // translategemma:4b
 "Run" = "Exécuter"; // translategemma:4b
 "Stop" = "Arrêter";
 "Uninstall" = "Désinstaller";
+"Uninstalling…" = "Désinstallation en cours…";
+"Could not confirm automatic fan control" = "Impossible de confirmer le contrôle automatique des ventilateurs";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Les ventilateurs sont peut-être encore en mode manuel. Voulez-vous quand même désinstaller l’assistant des ventilateurs ?";
+"Could not uninstall fan helper" = "Impossible de désinstaller l’assistant des ventilateurs";
 "1 sec" = "1 seconde"; // translategemma:4b
 "2 sec" = "2 secondes";
 "3 sec" = "3 secondes"; // translategemma:4b
@@ -101,6 +100,8 @@
 "15 sec" = "15 secondes"; // translategemma:4b
 "30 sec" = "30 secondes"; // translategemma:4b
 "60 sec" = "60 secondes"; // translategemma:4b
+"Eject" = "Éjecter"; // qwen3.8:27b
+"Enable" = "Activer"; // qwen3.8:27b
 
 // Setup
 "Stats Setup" = "Configuration de Stats";
@@ -112,6 +113,12 @@
 "Finish setup" = "Terminer la configuration";
 "Welcome to Stats" = "Bienvenue sur Stats";
 "welcome_message" = "Merci d'utiliser Stats, un moniteur système open source gratuit pour la barre de menus de macOS.";
+"Select preset" = "Sélectionner le préréglage"; // gemma4:31b
+"select_preset_message" = "Choisissez un ensemble de modules de départ. Vous pourrez tout personnaliser plus tard dans les Réglages."; // gemma4:31b
+"Default" = "Par défaut"; // gemma4:31b
+"Basic" = "Basique"; // gemma4:31b
+"Recommended" = "Recommandé"; // gemma4:31b
+"Extended" = "Étendu"; // gemma4:31b
 "Start the application automatically when starting your Mac" = "Démarrer l'application automatiquement lors du démarrage de votre Mac";
 "Do not start the application automatically when starting your Mac" = "Ne pas démarrer l'application automatiquement lors du démarrage de votre Mac";
 "Do everything silently in the background (recommended)" = "Effectuer toutes les opérations discrètement en arrière-plan (recommandé)";
@@ -120,9 +127,6 @@
 "Check for a new version every week (once a week)" = "Vérifier s'il existe une nouvelle version toutes les semaines (une fois par semaine)";
 "Check for a new version every month (once a month)" = "Vérifier s'il existe une nouvelle version tous les mois (une fois par mois)";
 "Never check for updates (not recommended)" = "Ne jamais vérifier les mises à jour (non recommandé)";
-"Anonymous telemetry for better development decisions" = "Télémétrie anonyme pour de meilleures décisions en matière de développement";
-"Share anonymous telemetry data" = "Partager les données télémétriques anonymes";
-"Do not share anonymous telemetry data" = "Ne pas partager les données télémétriques anonymes";
 "The configuration is completed" = "La configuration est terminée";
 "finish_setup_message" = "Tout est prêt !\n Stats est un outil open source, gratuit et le restera toujours.\n Si vous appréciez ce projet, vous pouvez le soutenir, cela sera toujours apprécié !";
 
@@ -132,6 +136,7 @@
 "Successfully updated" = "Mise à jour effectuée avec succès";
 "Stats was updated to v" = "Stats a été mis à jour à la version %0";
 "Reset settings text" = "Tous les paramètres de l'application seront réinitialisés et l'application redémarrera. Êtes-vous sûr de vouloir continuer ?";
+"Deregister text" = "L'ordinateur sera désenregistré de System Stats et vous serez déconnecté. Êtes-vous sûr de vouloir faire cela ?"; // gemma4:31b-it-qat
 "Support text" = "Merci d'utiliser Stats !\nLa maintenance et l'amélioration de ce projet open source nécessitent du temps et des ressources. Votre soutien nous aide à continuer à fournir une application gratuite et fiable pour tout le monde.\nSi vous trouvez Stats utile, veuillez envisager de faire une contribution. Chaque petit geste compte !";
 
 // Settings
@@ -141,12 +146,14 @@
 "Close application" = "Fermer l'application";
 "Open application settings" = "Ouvrir les paramètres de l'application";
 "Open dashboard" = "Ouvrir le tableau de bord";
-"No notifications available in this module" = "Aucune modification disponible pour ce module";
+"No notifications available in this module" = "Aucune notification disponible pour ce module";
 "Open Calendar" = "Ouvrir le calendrier"; // translategemma:4b
-"Toggle the module" = "Activer/désactiver le module"; // translategemma:4b
+"Toggle the module" = "Basculer le module"; // gemma4:31b
+"Preview is unavailable while module is disabled." = "L'aperçu n'est pas disponible lorsque le module est désactivé.";
+"Open System Stats" = "Ouvrir System Stats"; // gemma4:31b
+"Close module settings" = "Fermer les paramètres du module"; // qwen3.8:27b
 
 // Application settings
-"Update application" = "Mettre à jour l'application";
 "Check for updates" = "Vérifier les mises à jour";
 "At start" = "Au démarrage";
 "Once per day" = "Une fois par jour";
@@ -163,11 +170,18 @@
 "Pause the Stats" = "Mettre Stats en pause";
 "Resume the Stats" = "Reprendre Stats";
 "Combined modules" = "Modules combinés";
+"App icon" = "Icône de l’application";
+"Mini bars" = "Mini-barres";
+"Concentric rings" = "Anneaux concentriques";
+"Arc dial" = "Jauge en arc";
+"Menu bar" = "Barre des menus";
+"Alternate details on click" = "Alterner les détails au clic";
+"Hold Option or Shift, or both." = "Maintenez Option ou Shift, ou les deux.";
 "Combined details" = "Détails combinés";
 "Spacing" = "Espacement";
-"Share anonymous telemetry" = "Partager des données anonymes de télémétrie";
-"Choose file" = "Sélectionner un fichier"; // translategemma:4b
-"Stress tests" = "Tests de charge"; // translategemma:4b
+"Choose file" = "Choisir un fichier"; // gemma4:31b
+"Stress tests" = "Tests de stress"; // gemma4:31b
+"Keep the menubar items position" = "Conserver la position des éléments de la barre de menu"; // qwen3.8:27b
 
 // Dashboard
 "Serial number" = "Numéro de série";
@@ -175,18 +189,22 @@
 "Production year" = "Année de production";
 "Uptime" = "Temps de fonctionnement";
 "Number of cores" = "%0 cœurs";
-"Number of threads" = "%0 threads";
-"Number of e-cores" = "%0 cœurs à haute effica­cité éner­gétique";
-"Number of p-cores" = "%0 cœurs de perfor­mance";
+"Number of threads" = "%0 fils"; // gemma4:31b-it-qat
+"Number of e-cores" = "%0 cœurs à haute efficacité énergétique";
+"Number of p-cores" = "%0 cœurs de performance";
 "Number of s-cores" = "%0 super cœurs";
 "Disks" = "Disques"; // translategemma:4b
-"Display" = "Affichage"; // translategemma:4b
+"Display" = "Écran"; // gemma4:31b
 
 // Update
 "The latest version of Stats installed" = "La dernière version de Stats est installée";
 "Downloading..." = "Téléchargement en cours...";
+"Installing..." = "Installation en cours..."; // qwen3.8:27b
+"Updating..." = "Mise à jour..."; // qwen3.8:27b
+"Stats will restart automatically" = "Stats redémarrera automatiquement"; // qwen3.8:27b
 "Current version: " = "Version actuelle : ";
 "Latest version: " = "Dernière version : ";
+"Changelog" = "Journal des modifications"; // qwen3.8:27b
 
 // Widgets
 "Color" = "Couleur";
@@ -195,9 +213,9 @@
 "Frame" = "Cadre";
 "Value" = "Valeur";
 "Colorize" = "Coloriser";
+"Gradient fill" = "Remplissage dégradé";
 "Colorize value" = "Coloriser la valeur";
 "Additional information" = "Informations supplémentaires";
-"Reverse values order" = "Inverser l'ordre des valeurs";
 "Base" = "Base";
 "Display mode" = "Mode d'affichage";
 "One row" = "Une seule ligne";
@@ -214,8 +232,8 @@
 "Static width" = "Largeur fixe";
 "Tachometer widget" = "Tachymètre";
 "State widget" = "Widget d'état";
-"Text widget" = "Widget de texte"; // translategemma:4b
-"Battery details widget" = "Widget pour afficher les détails de la batterie"; // translategemma:4b
+"Text widget" = "Widget texte"; // gemma4:31b
+"Battery details widget" = "Widget des détails de la batterie"; // gemma4:31b
 "Show symbols" = "Afficher les symboles";
 "Label widget" = "Étiquette";
 "Number of reads in the chart" = "Nombre de lectures sur le graphique";
@@ -227,19 +245,21 @@
 "Default color" = "Par défaut";
 "Transparent when no activity" = "Transparent en l'absence d'activité";
 "Constant color" = "Constante";
+"Custom..." = "Personnalisé...";
+"Icon widget" = "Widget icône";
+"Animate icon" = "Animer l'icône";
 
 // Module Kit
 "Open module settings" = "Ouvrir les paramètres du module";
-"Select widget" = "Sélectionner le widget %0";
-"Open widget settings" = "Ouvrir les paramètres du widget";
 "Update interval" = "Intervalle de mise à jour";
+"Live" = "En direct";
 "Usage history" = "Historique d'utilisation";
 "Details" = "Détails";
 "Top processes" = "Processus principaux";
 "Pictogram" = "Pictogramme";
 "Module" = "Module";
 "Widgets" = "Widgets";
-"Popup" = "Fenêtre contextuelle"; // translategemma:4b
+"Popup" = "Fenêtre surgissante"; // gemma4:31b
 "Notifications" = "Notifications";
 "Merge widgets" = "Fusionner les widgets";
 "No available widgets to configure" = "Aucun widget disponible à configurer";
@@ -248,21 +268,20 @@
 "Kill process" = "Interrompre le processus";
 "Keyboard shortcut" = "Raccourci clavier"; // translategemma:4b
 "Listening..." = "En écoute..."; // translategemma:4b
+"Open in browser" = "Ouvrir dans le navigateur"; // qwen3.8:27b
+"Open module" = "Ouvrir le module"; // qwen3.8:27b
 
 // Modules
 "Number of top processes" = "Nombre de processus principaux";
 "Update interval for top processes" = "Intervalle de mise à jour pour les processus principaux";
-"Notification level" = "Niveau de notification";
 "Chart color" = "Couleur du graphique";
-"Main chart scaling" = "Échelle de la graphique principale"; // translategemma:4b
+"Main chart scaling" = "Mise à l'échelle du graphique principal"; // gemma4:31b
 "Scale value" = "Valeur de l'échelle";
-"Text widget value" = "Valeur du widget de texte"; // translategemma:4b
-"Combined processes" = "Processus combinés"; // translategemma:4b
+"Text widget value" = "Valeur du widget texte"; // gemma4:31b
+"Combined processes" = "Processus regroupés"; // gemma4:31b
 
 // CPU
 "CPU usage" = "Utilisation du CPU";
-"CPU temperature" = "Température du CPU";
-"CPU frequency" = "Fréquence du CPU";
 "System" = "Système";
 "User" = "Utilisateur";
 "Idle" = "Inactif";
@@ -276,67 +295,60 @@
 "5 minutes" = "5 minutes";
 "15 minutes" = "15 minutes";
 "CPU usage threshold" = "Seuil d'utilisation du CPU";
-"CPU usage is" = "L'utilisation du CPU est de %0";
-"Efficiency cores" = "Cœurs à haute effica­cité éner­gétique";
-"Performance cores" = "Cœurs de perfor­mance";
+"Efficiency cores" = "Cœurs à haute efficacité énergétique";
+"Performance cores" = "Cœurs de performance";
+"Super cores" = "Super cœurs"; // qwen3.8:27b
 "System color" = "Couleur du système";
 "User color" = "Couleur de l'utilisateur";
 "Idle color" = "Couleur de l'inactivité";
 "Cluster grouping" = "Regroupement par cluster";
-"Efficiency cores color" = "Couleur des cœurs à haute effica­cité éner­gétique";
+"Efficiency cores color" = "Couleur des cœurs à haute efficacité énergétique";
 "Performance cores color" = "Couleur des cœurs de performance";
+"Super cores color" = "Couleur des cœurs super"; // qwen3.8:27b
 "Total load" = "Charge totale";
 "System load" = "Charge système";
 "User load" = "Charge utilisateur";
-"Efficiency cores load" = "Charge des cœurs à haute effica­cité éner­gétique";
+"Efficiency cores load" = "Charge des cœurs à haute efficacité énergétique";
 "Performance cores load" = "Charge des cœurs de performance";
+"Super cores load" = "Charge des cœurs super"; // qwen3.8:27b
 "All cores" = "Tous les cœurs"; // translategemma:4b
 "Load per core" = "Charge par cœur"; // translategemma:4b
-"Efficiency core" = "Cœur à haute effica­cité éner­gétique";
-"Performance core" = "Cœur de perfor­mance";
+"Efficiency core" = "Cœur à haute efficacité énergétique";
+"Performance core" = "Cœur de performance";
 "Super core" = "Super cœur";
 
 // GPU
 "GPU to show" = "GPU à afficher";
 "Show GPU type" = "Afficher le type de GPU";
-"GPU enabled" = "GPU activé";
-"GPU disabled" = "GPU désactivé";
-"GPU temperature" = "Température du GPU";
 "GPU utilization" = "Utilisation du GPU";
-"Vendor" = "Fournisseur";
 "Model" = "Modèle";
 "Status" = "Statut";
-"Active" = "Actif";
-"Non active" = "Inactif";
-"Fan speed" = "Vitesse du ventilateur";
-"Core clock" = "Fréquence du cœur";
-"Memory clock" = "Fréquence de la mémoire";
-"Utilization" = "Utilisation";
-"Render utilization" = "Utilisation du rendu";
-"Tiler utilization" = "Utilisation du tiler";
 "GPU usage threshold" = "Seuil d'utilisation du GPU";
 "GPU usage is" = "L'utilisation du GPU est de %0";
+"ANE utilization" = "Utilisation de l'ANE"; // qwen3.8:27b
+"Memory usage history" = "Historique d’utilisation de la mémoire";
 
 // RAM
 "Memory usage" = "Utilisation de la mémoire";
 "Memory pressure" = "Pression mémoire";
-"Total" = "Total";
 "Used" = "Utilisée";
 "App" = "Application";
-"Wired" = "Câblée";
+"Wired" = "Verrouillée";
 "Compressed" = "Compressée";
 "Free" = "Inactive";
 "Swap" = "Swap";
-"Split the value (App/Wired/Compressed)" = "Diviser la valeur (Application/Câblée/Compressée)";
+"Split the value (App/Wired/Compressed)" = "Diviser la valeur (Application/Verrouillée/Compressée)";
 "RAM utilization threshold" = "Seuil d'utilisation de la RAM";
 "RAM utilization is" = "L'utilisation de la RAM est de %0";
 "App color" = "Couleur des applications";
-"Wired color" = "Couleur de la mémoire câblée";
+"Wired color" = "Couleur de la mémoire verrouillée";
 "Compressed color" = "Couleur de la mémoire compressée";
 "Free color" = "Couleur de la mémoire inactive";
 "Free memory (less than)" = "Mémoire disponible (moins de)";
 "Swap size" = "Taille du swap";
 "Free RAM is" = "La RAM disponible est %0";
+"Pressure" = "Pression"; // qwen3.8:27b
+"Pressure level" = "Niveau de pression"; // qwen3.8:27b
 
 // Disk
 "Show removable disks" = "Afficher les disques amovibles";
@@ -352,13 +364,32 @@
 "Disk usage" = "Utilisation du disque";
 "Total read" = "Lectures totales";
 "Total written" = "Écritures totales";
-"Write speed" = "Écritures";
-"Read speed" = "Lectures";
+"File system" = "Système de fichiers"; // gemma4:31b-it-qat
+"Connection type" = "Type de connexion"; // gemma4:31b-it-qat
+"BSD name" = "Nom BSD"; // gemma4:31b-it-qat
+"Encrypted" = "Chiffré"; // gemma4:31b-it-qat
+"Writable" = "Écritible"; // gemma4:31b-it-qat
 "Drives" = "Disques";
-"SMART data" = "Données SMART"; // translategemma:4b
+"Power cycles" = "Cycles d'alimentation"; // gemma4:31b
+"Power on hours" = "Heures de fonctionnement"; // gemma4:31b
+"Critical warning" = "Avertissement critique"; // gemma4:31b-it-qat
+"Available spare" = "Réserve disponible"; // gemma4:31b-it-qat
+"Unsafe shutdowns" = "Arrêts non sécurisés"; // gemma4:31b-it-qat
+"Media errors" = "Erreurs de média"; // gemma4:31b-it-qat
+"Threshold" = "Seuil"; // gemma4:31b-it-qat
+"Spare below threshold" = "Réserve sous le seuil"; // gemma4:31b-it-qat
+"Temperature out of range" = "Température hors plage"; // gemma4:31b-it-qat
+"Reliability degraded" = "Fiabilité dégradée"; // gemma4:31b-it-qat
+"Read-only mode" = "Mode lecture seule"; // gemma4:31b-it-qat
+"Backup failed" = "Échec de la sauvegarde"; // gemma4:31b-it-qat
+"All disks" = "Tous les disques"; // qwen3.8:27b
+"Disk details" = "Détails du disque"; // qwen3.8:27b
+"Main color" = "Couleur principale"; // qwen3.8:27b
+"Read / Write history" = "Historique de lecture / écriture"; // qwen3.8:27b
+"mounted" = "monté"; // qwen3.8:27b
+"removable" = "amovible"; // qwen3.8:27b
 
 // Sensors
-"Temperature unit" = "Unité de température";
 "Celsius" = "Celsius";
 "Fahrenheit" = "Fahrenheit";
 "Save the fan speed" = "Enregistrer la vitesse du ventilateur";
@@ -370,6 +401,12 @@
 "Show unknown sensors" = "Afficher les capteurs inconnus";
 "Install fan helper" = "Installer l'assistant des ventilateurs";
 "Uninstall fan helper" = "Désinstaller l'assistant des ventilateurs";
+"Approve in System Settings ▸ Login Items" = "Autoriser dans Réglages Système ▸ Ouverture"; // gemma4:31b
+"Fan helper needs your approval" = "L'assistant du ventilateur nécessite votre approbation"; // gemma4:31b
+"To control the fans, enable Stats in System Settings ▸ Login Items." = "Pour contrôler les ventilateurs, activez Stats dans Réglages Système ▸ Ouverture."; // gemma4:31b
+"Open Login Items" = "Ouvrir les éléments d'ouverture"; // gemma4:31b
+"Could not enable the fan helper" = "Impossible d'activer l'assistant du ventilateur"; // gemma4:31b
+"Open System Settings ▸ Login Items, make sure Stats is allowed in the background, then try again." = "Ouvrez les Réglages Système ▸ Ouverture de session, assurez-vous que Stats est autorisé en arrière-plan, puis réessayez."; // gemma4:31b
 "Fan value" = "Vitesse du ventilateur";
 "Turn off fan" = "Éteindre les ventilateurs";
 "You are going to turn off the fan. This is not recommended action that can damage your mac, are you sure you want to do that?" = "Vous vous apprêtez à éteindre les ventilateurs. Cette action n'est pas recommandée car elle peut endommager votre Mac, êtes-vous sûr de vouloir faire cela ?";
@@ -377,21 +414,20 @@
 "Left fan" = "Gauche";
 "Right fan" = "Droite";
 "Fastest fan" = "Le plus rapide";
-"Sensor to show" = "Afficher la valeur du capteur"; // translategemma:4b
+"Sensor to show" = "Capteur à afficher"; // gemma4:31b
 
 // Network
+"Allow access to Wi-Fi details" = "Autoriser l'accès aux détails Wi-Fi";
+"Open Location Settings" = "Ouvrir les paramètres de localisation";
 "Uploading" = "Envoi";
 "Downloading" = "Téléchargement";
 "Public IP" = "IP publique";
 "Local IP" = "IP locale";
 "Interface" = "Interface";
+"Up" = "Activée";
+"Down" = "Désactivée";
 "Physical address" = "Adresse physique";
 "Refresh" = "Actualiser";
-"Click to copy public IP address" = "Cliquer pour copier l'adresse IP publique";
-"Click to copy local IP address" = "Cliquer pour copier l'adresse IP locale";
-"Click to copy wifi name" = "Cliquer pour copier le nom du réseau Wi-Fi";
-"Click to copy mac address" = "Cliquer pour copier l'adresse MAC";
-"No connection" = "Aucune connexion";
 "Network interface" = "Interface réseau";
 "Total download" = "Total des téléchargements";
 "Total upload" = "Total des envois";
@@ -401,14 +437,14 @@
 "Reset data usage" = "Réinitialiser l'utilisation des données";
 "VPN mode" = "Mode VPN";
 "Standard" = "Normal";
+"Wi-Fi standard" = "Norme Wi-Fi";
 "Security" = "Sécurité";
 "Channel" = "Canal";
-"Common scale" = "Échelle commune";
 "Autodetection" = "Détection automatique";
 "Widget activation threshold" = "Seuil d'activation du widget";
 "Internet connection" = "Connexion Internet";
-"Active state color" = "Couleur de l'état actif";
-"Nonactive state color" = "Couleur de l'état inactif";
+"Online" = "En ligne";
+"Offline" = "Hors ligne";
 "Connectivity host" = "Hôte de connectivité";
 "Leave empty to disable the check" = "Laisser vide pour désactiver la vérification";
 "Connectivity history" = "Historique de la connectivité";
@@ -416,29 +452,33 @@
 "Every hour" = "Toutes les heures";
 "Every 12 hours" = "Toutes les 12 heures";
 "Every 24 hours" = "Toutes les 24 heures";
-"Network activity" = "Activité réseau";
 "Last reset" = "Dernière réinitialisation il y a %0";
 "Latency" = "Latence";
-"Upload speed" = "Envoi";
-"Download speed" = "Téléchargement";
+"Jitter" = "Gigue";
 "Address" = "Adresse"; // translategemma:4b
 "WiFi network" = "Réseau Wi-Fi";
 "Local IP changed" = "Adresse IP locale modifiée";
 "Public IP changed" = "Adresse IP publique modifiée";
-"Previous IP" = "Adresse IP précédente : %0"; // translategemma:4b
+"Previous IP" = "IP précédente : %0"; // gemma4:31b
 "New IP" = "Nouvelle adresse IP : %0"; // translategemma:4b
 "Internet connection lost" = "Connexion Internet perdue";
 "Internet connection established" = "Connexion Internet établie"; // translategemma:4b
 "Show country code instead of emoji" = "Afficher le code du pays à la place des emojis";
+"DNS Server" = "Serveur DNS"; // qwen3.8:27b
+"Noise" = "Bruit"; // qwen3.8:27b
+"Signal" = "Signal";
+"Speed" = "Vitesse"; // qwen3.8:27b
+"Link speed" = "Débit de liaison";
+"Network interface changed" = "Interface réseau modifiée"; // qwen3.8:27b
+"WiFi network changed" = "Réseau Wi-Fi modifié"; // qwen3.8:27b
+"This will be visible in the text widget" = "Cela sera visible dans le widget de texte"; // qwen3.8:27b
 
 // Battery
-"Level" = "Niveau";
 "Source" = "Source";
 "AC Power" = "Alimentation secteur";
 "Battery Power" = "Alimentation batterie";
 "Time" = "Temps";
 "Health" = "Santé";
-"Amperage" = "Intensité";
 "Voltage" = "Tension";
 "Cycles" = "Nombre de cycles";
 "Temperature" = "Température";
@@ -449,7 +489,6 @@
 "Time to charge" = "Temps de charge";
 "Calculating" = "Calcul en cours";
 "Fully charged" = "Complètement chargée";
-"Not connected" = "Non connecté";
 "Low level notification" = "Notification de niveau faible";
 "High level notification" = "Notification de niveau élevé";
 "Low battery" = "Batterie faible";
@@ -461,21 +500,22 @@
 "Time and percentage" = "Temps et pourcentage";
 "Time format" = "Format de l'heure";
 "Hide additional information when full" = "Masquer les informations supplémentaires lorsque la batterie est pleine";
-"Last charge" = "Dernière charge";
-"Capacity" = "Capacité";
-"current / maximum / designed" = "actuelle / maximale / prévue";
-"Low power mode" = "Mode d'économie d'énergie";
 "Percentage inside the icon" = "Pourcentage à l'intérieur de l'icône";
-"Colorize battery" = "Colorer la batterie";
-"Charging current" = "Courant de charge";
-"Charging Voltage" = "Tension de charge";
 "Charger state inside the battery" = "État de charge à l'intérieur de la batterie"; // translategemma:4b
+"Max capacity" = "Capacité maximale"; // gemma4:31b
+"Designed capacity" = "Capacité nominale"; // gemma4:31b
+"On hold" = "En attente"; // gemma4:31b
+"On battery" = "Sur batterie"; // gemma4:31b
+"Plugged in" = "Branché"; // gemma4:31b
+"Charging" = "En charge"; // gemma4:31b
+"Level" = "Niveau"; // qwen3.8:27b
 
 // Bluetooth
-"Battery to show" = "Batterie à afficher";
 "No Bluetooth devices are available" = "Aucun appareil Bluetooth n'est disponible";
+"Bluetooth threshold" = "Seuil Bluetooth"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Horloges";
 "Time zone" = "Fuseau horaire";
 "Local" = "Local";
 "Calendar" = "Calendrier";
@@ -483,8 +523,10 @@
 "Local time" = "Heure locale";
 "Add new clock" = "Ajouter une nouvelle horloge"; // translategemma:4b
 "Delete selected clock" = "Supprimer l'horloge sélectionnée"; // translategemma:4b
-"Help with datetime format" = "Aide pour le format de date et d'heure"; // translategemma:4b
-"Sync with NTP server" = "Synchroniser avec le serveur NTP"; // translategemma:4b
+"Help with datetime format" = "Aide sur le format de la date et de l'heure"; // gemma4:31b
+"Sync with NTP server" = "Synchronisation avec le serveur NTP"; // gemma4:31b
+"Previous month" = "Mois précédent"; // gemma4:31b
+"Next month" = "Mois prochain"; // gemma4:31b
 
 // Colors
 "Based on utilization" = "Basé sur l'utilisation";
@@ -518,3 +560,25 @@
 "Pink" = "Rose";
 "Teal" = "Sarcelle";
 "Indigo" = "Indigo";
+
+// System Stats
+"Authorization" = "Autorisation"; // qwen3.8:27b
+"Identificator" = "Identifiant"; // qwen3.8:27b
+"Plan" = "Plan";
+"Monitoring" = "Surveillance"; // qwen3.8:27b
+"Modules" = "Modules";
+"Control" = "Contrôle"; // qwen3.8:27b
+"Update" = "Mettre à jour"; // qwen3.8:27b
+"Sign in" = "Se connecter"; // qwen3.8:27b
+"Sign out" = "Se déconnecter"; // qwen3.8:27b
+"Deregister" = "Désenregistrer"; // qwen3.8:27b
+"Hosts" = "Hôtes"; // qwen3.8:27b
+"Machines" = "Machines";
+"No hosts yet" = "Aucun hôte pour le moment"; // qwen3.8:27b
+"No machines yet" = "Pas encore de machines"; // qwen3.8:27b
+"Get notified when a device goes offline or hits a threshold" = "Être notifié lorsqu'un appareil passe hors ligne ou atteint un seuil"; // qwen3.8:27b
+"It is not recommended to enable remote control unless you know what you are doing." = "Il n'est pas recommandé d'activer le contrôle à distance à moins de savoir ce que vous faites."; // qwen3.8:27b
+"Live CPU, RAM, disk and network metrics" = "Métriques en direct du CPU, de la RAM, du disque et du réseau"; // qwen3.8:27b
+"Login to System Stats to see your devices" = "Connectez-vous à System Stats pour voir vos appareils"; // qwen3.8:27b
+"Monitor HTTP, ICMP and custom endpoints" = "Surveiller les points de terminaison HTTP, ICMP et personnalisés"; // qwen3.8:27b
+"Monitor and control your Macs from anywhere. Sign in to your System Stats account to see all your devices and hosts in one place." = "Surveillez et contrôlez vos Macs où que vous soyez. Connectez-vous à votre compte System Stats pour voir tous vos appareils et hôtes en un seul endroit."; // qwen3.8:27b

@@ -19,8 +19,35 @@ public struct Clock_t: Codable {
     public var name: String
     public var format: String
     public var tz: String
+    public var calendar: String
     
     public var value: Date? = nil
+    
+    private enum CodingKeys: String, CodingKey {
+        case id, enabled, name, format, tz, calendar, value
+    }
+    
+    public init(id: String = UUID().uuidString, enabled: Bool = true, name: String, format: String, tz: String, calendar: String = "gregorian", value: Date? = nil) {
+        self.id = id
+        self.enabled = enabled
+        self.name = name
+        self.format = format
+        self.tz = tz
+        self.calendar = calendar
+        self.value = value
+    }
+    
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        
+        self.id = try container.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        self.enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        self.name = try container.decode(String.self, forKey: .name)
+        self.format = try container.decode(String.self, forKey: .format)
+        self.tz = try container.decode(String.self, forKey: .tz)
+        self.calendar = try container.decodeIfPresent(String.self, forKey: .calendar) ?? Clock.defaultCalendar
+        self.value = try container.decodeIfPresent(Date.self, forKey: .value)
+    }
     
     var popupIndex: Int {
         get { Store.shared.int(key: "clock_\(self.id)_popupIndex", defaultValue: -1) }
@@ -32,10 +59,30 @@ public struct Clock_t: Codable {
     }
     
     public func formatted() -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = self.format
-        formatter.timeZone = TimeZone(from: self.tz)
-        return formatter.string(from: self.value ?? Date())
+        Clock_t.formatter(format: self.format, tz: self.tz, calendarKey: self.calendar).string(from: self.value ?? Date())
+    }
+    
+    private static let formattersQueue = DispatchQueue(label: "eu.exelban.Stats.Clock.formatters")
+    private static var formatters: [String: DateFormatter] = [:]
+    
+    private static func formatter(format: String, tz: String, calendarKey: String) -> DateFormatter {
+        let timeZone = TimeZone(from: tz)
+        let key = "\(calendarKey)|\(timeZone.identifier)|\(format)"
+        
+        return Clock_t.formattersQueue.sync {
+            if let formatter = Clock_t.formatters[key] {
+                return formatter
+            }
+            
+            let formatter = DateFormatter()
+            var calendar = Clock.calendar(from: calendarKey)
+            calendar.timeZone = timeZone
+            formatter.calendar = calendar
+            formatter.dateFormat = format
+            formatter.timeZone = timeZone
+            Clock_t.formatters[key] = formatter
+            return formatter
+        }
     }
 }
 
@@ -47,17 +94,28 @@ public class Clock: Module {
     private var reader: ClockReader?
     
     static var list: [Clock_t] {
-        if let objects = Store.shared.data(key: "\(ModuleType.clock.stringValue)_list") {
-            let decoder = JSONDecoder()
-            if let objectsDecoded = try? decoder.decode(Array.self, from: objects) as [Clock_t] {
-                return objectsDecoded
-            }
+        guard let objects = Store.shared.data(key: "\(ModuleType.clock.stringValue)_list") else {
+            return [Clock.local]
         }
-        return [Clock.local]
+        
+        return Clock.listQueue.sync {
+            if let cached = Clock.cachedList, cached.raw == objects {
+                return cached.list
+            }
+            
+            let decoder = JSONDecoder()
+            guard let objectsDecoded = try? decoder.decode(Array.self, from: objects) as [Clock_t] else {
+                return [Clock.local]
+            }
+            Clock.cachedList = (objects, objectsDecoded)
+            return objectsDecoded
+        }
     }
+    private static let listQueue = DispatchQueue(label: "eu.exelban.Stats.Clock.list")
+    private static var cachedList: (raw: Data, list: [Clock_t])? = nil
     
     public init() {
-        self.portalView = Portal(.clock, list: Clock.list)
+        self.portalView = Portal(.clock, height: 110)
         
         super.init(
             moduleType: .clock,
@@ -108,9 +166,59 @@ public class Clock: Module {
 }
 
 extension Clock {
+    static let defaultCalendar = "gregorian"
     static let localID: String = UUID().uuidString
     static var local: Clock_t {
         Clock_t(id: Clock.localID, name: localizedString("Local time"), format: "yyyy-MM-dd HH:mm:ss", tz: "local")
+    }
+    static func calendar(from key: String) -> Calendar {
+        if let calendar = NSCalendar(calendarIdentifier: NSCalendar.Identifier(key)) {
+            return calendar as Calendar
+        }
+        return Calendar(identifier: .gregorian)
+    }
+    static var calendarIdentifiers: [String] {
+        var identifiers = [
+            "gregorian",
+            "buddhist",
+            "chinese",
+            "coptic",
+            "ethiopic",
+            "ethioaa",
+            "hebrew",
+            "iso8601",
+            "indian",
+            "islamic",
+            "islamic-civil",
+            "japanese",
+            "persian",
+            "roc",
+            "islamic-tbla",
+            "islamic-umalqura"
+        ]
+        
+        if #available(macOS 26.0, *) {
+            identifiers.append(contentsOf: [
+                "bangla",
+                "gujarati",
+                "kannada",
+                "malayalam",
+                "marathi",
+                "odia",
+                "tamil",
+                "telugu",
+                "vikram",
+                "dangi",
+                "vietnamese"
+            ])
+        }
+        
+        return identifiers.filter { NSCalendar(calendarIdentifier: NSCalendar.Identifier($0)) != nil }
+    }
+    static var calendars: [KeyValue_t] {
+        self.calendarIdentifiers.map {
+            KeyValue_t(key: $0, value: (NSLocale.current as NSLocale).localizedString(forCalendarIdentifier: $0) ?? $0)
+        }
     }
     static var zones: [KeyValue_t] {
         [

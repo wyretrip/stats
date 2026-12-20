@@ -50,7 +50,6 @@
 "Characters" = "Karakterek";
 "Short" = "Rövid";
 "Long" = "Hosszú";
-"Statistics" = "Statisztikák";
 "Max" = "Max";
 "Min" = "Minimum"; // translategemma:4b
 "Reset" = "Visszaállít";
@@ -59,7 +58,6 @@
 "Center alignment" = "Középre igazítás";
 "Right alignment" = "Jobbra igazítás";
 "Dashboard" = "Irányítópult";
-"Enabled" = "Bekapcsolva";
 "Disabled" = "Kikapcsolva";
 "Silent" = "Néma";
 "Units" = "Mértékegységek";
@@ -69,38 +67,41 @@
 "Square" = "Négyzet";
 "Cube" = "Kocka";
 "Logarithmic" = "Logaritmikus";
-"Fixed scale" = "Javítva"; // translategemma:4b
-"Cores" = "Magok";
-"Core" = "Alap"; // translategemma:4b
+"Fixed scale" = "Rögzített"; // gemma4:31b
+"Core" = "Mag"; // gemma4:31b
 "Settings" = "Beállítások";
 "Name" = "Név";
 "Format" = "Formátum";
 "Turn off" = "Kikapcsolás";
-"Normal" = "Normális"; // translategemma:4b
+"Normal" = "Normál"; // gemma4:31b
 "Warning" = "Figyelmeztetés";
 "Critical" = "Kritikus";
 "Usage" = "Használat";
 "2 minutes" = "2 perc"; // translategemma:4b
 "3 minutes" = "3 perc"; // translategemma:4b
 "10 minutes" = "10 perc"; // translategemma:4b
-"Import" = "Importálás"; // translategemma:4b
-"Export" = "Kivonás"; // translategemma:4b
 "Separator" = "Elválasztó"; // translategemma:4b
-"Read" = "Olvassa el"; // translategemma:4b
-"Write" = "Ír"; // translategemma:4b
-"Frequency" = "Hajlamosaság"; // translategemma:4b
+"Read" = "Olvasás"; // gemma4:31b
+"Write" = "Írás"; // gemma4:31b
+"Frequency" = "Frekvencia"; // gemma4:31b
 "Save" = "Mentés"; // translategemma:4b
-"Run" = "Futtass"; // translategemma:4b
-"Stop" = "Megállj"; // translategemma:4b
-"Uninstall" = "Feltörlés"; // translategemma:4b
-"1 sec" = "1 másodperc"; // translategemma:4b
-"2 sec" = "2 másodperc"; // translategemma:4b
-"3 sec" = "3 másodperc"; // translategemma:4b
-"5 sec" = "5 másodperc"; // translategemma:4b
-"10 sec" = "10 másodperc"; // translategemma:4b
-"15 sec" = "15 másodperc"; // translategemma:4b
-"30 sec" = "30 másodperc"; // translategemma:4b
-"60 sec" = "60 másodperc"; // translategemma:4b
+"Run" = "Futtatás"; // gemma4:31b
+"Stop" = "Leállítás"; // gemma4:31b
+"Uninstall" = "Törlés"; // gemma4:31b
+"Uninstalling…" = "Eltávolítás folyamatban…";
+"Could not confirm automatic fan control" = "Nem sikerült ellenőrizni, hogy a ventilátorvezérlés automatikus-e";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "Lehet, hogy a ventilátorok még kézi vezérlésűek. Mégis eltávolítja a ventilátorok segédprogramját?";
+"Could not uninstall fan helper" = "Nem sikerült eltávolítani a ventilátorok segédprogramját";
+"1 sec" = "1 mp"; // gemma4:31b
+"2 sec" = "2 mp"; // gemma4:31b
+"3 sec" = "3 mp"; // gemma4:31b
+"5 sec" = "5 mp"; // gemma4:31b
+"10 sec" = "10 mp"; // gemma4:31b
+"15 sec" = "15 mp"; // gemma4:31b
+"30 sec" = "30 mp"; // gemma4:31b
+"60 sec" = "60 mp"; // gemma4:31b
+"Eject" = "Kihelyezés"; // qwen3.8:27b
+"Enable" = "Engedélyezés"; // qwen3.8:27b
 
 // Setup
 "Stats Setup" = "A Stats beállítása";
@@ -112,6 +113,12 @@
 "Finish setup" = "Beállítás befejezése";
 "Welcome to Stats" = "Üdvözlünk a Stats programban";
 "welcome_message" = "Köszönjük, hogy a Stats programot használod, ami egy ingyenes, nyílt forráskódú, macOS rendszer monitorozó alkalmazás a menüsorodba.";
+"Select preset" = "Válasszon előbeállítást"; // gemma4:31b
+"select_preset_message" = "Válasszon egy kezdő modulkészletet. Mindent később testreszabhat a Beállításokban."; // gemma4:31b
+"Default" = "Alapértelmezett"; // gemma4:31b
+"Basic" = "Alapvető"; // gemma4:31b
+"Recommended" = "Ajánlott"; // gemma4:31b
+"Extended" = "Bővített"; // gemma4:31b
 "Start the application automatically when starting your Mac" = "Az alkalmazás indítása a rendszer indulásakor";
 "Do not start the application automatically when starting your Mac" = "Ne indítsa az alkalmazást a rendszer indulásakor";
 "Do everything silently in the background (recommended)" = "Végezzen mindent csendben a háttérben (ajánlott)";
@@ -120,9 +127,6 @@
 "Check for a new version every week (once a week)" = "Új verzió keresése minden héten (heti egyszer)";
 "Check for a new version every month (once a month)" = "Új verzió keresése minden hónapban (havi egyszer)";
 "Never check for updates (not recommended)" = "Ne keressen frissítéseket (nem ajánlott)";
-"Anonymous telemetry for better development decisions" = "Névtelen telemetria a jobb fejlesztői döntések érdekében";
-"Share anonymous telemetry data" = "Névtelen telemetriai adatok megosztása";
-"Do not share anonymous telemetry data" = "Ne osszon meg névtelen telemetriai adatokat";
 "The configuration is completed" = "A konfiguráció befejezve";
 "finish_setup_message" = "Minden beállítva!\nA Stats egy nyílt forráskódú eszköz, ami ingyenes és az is marad.\nHa hasznosnak találod, támogathatod a fejlesztését, mindig nagyra értékeljük!";
 
@@ -131,7 +135,8 @@
 "Click to install the new version of Stats" = "Kattintson a Stats új verziójának telepítéséhez";
 "Successfully updated" = "Sikeres frissítés";
 "Stats was updated to v" = "A Stats sikeresen frissítve lett a(z) v%0 verzióra";
-"Reset settings text" = "Minden alkalmazás beállítás alaphelyzetbe fog állni, és az alkalmazás újra fog indulni. Biztosan ezt szeretnéd?";
+"Reset settings text" = "Minden alkalmazásbeállítás alaphelyzetbe fog állni, és az alkalmazás újra fog indulni. Biztosan ezt szeretné?";
+"Deregister text" = "A gépet törlik a System Stats regisztrációjából, és kijelentkeztetik. Biztosan szeretné ezt megtenni?"; // gemma4:31b-it-qat
 "Support text" = "Köszönjük, hogy használja a Stats-t!\n\n A nyílt forráskódú projekt fenntartása és fejlesztése időt és erőforrásokat igényel. Az Ön támogatása segít nekünk abban, hogy továbbra is ingyenes és megbízható alkalmazást nyújtsunk mindenkinek.\n\nHa hasznosnak találja a Stats-t, kérjük, fontolja meg, hogy hozzájáruljon. Minden kis aprócska összeg segít!";
 
 // Settings
@@ -142,11 +147,13 @@
 "Open application settings" = "Beállítások megnyitása";
 "Open dashboard" = "Irányítópult megnyitása";
 "No notifications available in this module" = "Nincsenek elérhető értesítések ebben a modulban";
-"Open Calendar" = "Nyisd meg a naptárat"; // translategemma:4b
-"Toggle the module" = "Engedje be/ki a modult"; // translategemma:4b
+"Open Calendar" = "Naptár megnyitása"; // gemma4:31b
+"Toggle the module" = "Kapcsolja a modult"; // gemma4:31b
+"Preview is unavailable while module is disabled." = "Az előnézet nem érhető el, amíg a modul ki van kapcsolva.";
+"Open System Stats" = "System Stats megnyitása"; // gemma4:31b
+"Close module settings" = "Modulbeállítások bezárása"; // qwen3.8:27b
 
 // Application settings
-"Update application" = "Alkalmazás frissítése";
 "Check for updates" = "Frissítések keresése";
 "At start" = "Induláskor";
 "Once per day" = "Naponta";
@@ -156,37 +163,48 @@
 "Check for update" = "Frissítés keresése";
 "Show icon in dock" = "Ikon megjelenítése a Dockban";
 "Start at login" = "Alkalmazás indítása bejelentkezéskor";
-"Build number" = "Verziószám";
-"Import settings" = "Import beállítások"; // translategemma:4b
-"Export settings" = "Export beállítások"; // translategemma:4b
+"Build number" = "Build száma";
+"Import settings" = "Beállítások importálása"; // gemma4:31b
+"Export settings" = "Beállítások exportálása"; // gemma4:31b
 "Reset settings" = "Beállítások alaphelyzetbe állítása";
 "Pause the Stats" = "Stats felfüggesztése";
 "Resume the Stats" = "Stats folytatása";
 "Combined modules" = "Egyesített modulok";
-"Combined details" = "Összesített adatok"; // translategemma:4b
+"App icon" = "Alkalmazásikon";
+"Mini bars" = "Mini oszlopok";
+"Concentric rings" = "Koncentrikus gyűrűk";
+"Arc dial" = "Íves kijelző";
+"Menu bar" = "Menüsor";
+"Alternate details on click" = "Részletek váltása kattintáskor";
+"Hold Option or Shift, or both." = "Tartsa lenyomva az Option vagy a Shift billentyűt, vagy mindkettőt.";
+"Combined details" = "Kombinált részletek"; // gemma4:31b
 "Spacing" = "Helyköz";
-"Share anonymous telemetry" = "Telemetria megosztása névtelenül";
-"Choose file" = "Válasszon fájlt"; // translategemma:4b
-"Stress tests" = "Feszültségtesztek"; // translategemma:4b
+"Choose file" = "Fájl választása"; // gemma4:31b
+"Stress tests" = "Terhelési tesztek"; // gemma4:31b
+"Keep the menubar items position" = "Menüsáv-elemek pozíciójának megtartása"; // qwen3.8:27b
 
 // Dashboard
 "Serial number" = "Sorozatszám";
 "Model identifier" = "Modell azonosító"; // translategemma:4b
-"Production year" = "Gyártás éve"; // translategemma:4b
-"Uptime" = "Indítás óta eltel idő";
+"Production year" = "Gyártási év"; // gemma4:31b
+"Uptime" = "Indítás óta eltelt idő";
 "Number of cores" = "%0 mag";
 "Number of threads" = "%0 szál";
 "Number of e-cores" = "%0 energiatakarékos mag";
 "Number of p-cores" = "%0 teljesítményre optimalizált mag";
-"Number of s-cores" = "%0 nagyteljesítményű magok"; // translategemma:4b
-"Disks" = "Merevlemezek"; // translategemma:4b
-"Display" = "Megjelenítés"; // translategemma:4b
+"Number of s-cores" = "%0 szupermag"; // gemma4:31b
+"Disks" = "Lemezek"; // gemma4:31b
+"Display" = "Kijelző"; // gemma4:31b
 
 // Update
 "The latest version of Stats installed" = "A Stats legújabb verziója van telepítve";
 "Downloading..." = "Letöltés...";
+"Installing..." = "Telepítés..."; // qwen3.8:27b
+"Updating..." = "Frissítés..."; // qwen3.8:27b
+"Stats will restart automatically" = "Stats automatikusan újraindul"; // qwen3.8:27b
 "Current version: " = "Jelenlegi verzió:  ";
 "Latest version: " = "Legújabb verzió:    ";
+"Changelog" = "Változások"; // qwen3.8:27b
 
 // Widgets
 "Color" = "Szín";
@@ -195,10 +213,10 @@
 "Frame" = "Keret";
 "Value" = "Érték megjelenítése";
 "Colorize" = "Színezés";
+"Gradient fill" = "Színátmenetes kitöltés";
 "Colorize value" = "Érték színezése";
 "Additional information" = "További információk megjelenítése";
-"Reverse values order" = "Értékek sorrendjének megfordítása";
-"Base" = "Mértékegység";
+"Base" = "Alap";
 "Display mode" = "Megjelenítés mód";
 "One row" = "Egy sor";
 "Two rows" = "Két sor";
@@ -209,13 +227,13 @@
 "Network chart widget" = "Hálózati diagram";
 "Speed widget" = "Sebesség";
 "Battery widget" = "Akkumulátor";
-"Stack widget" = "Szerkezet"; // translategemma:4b
+"Stack widget" = "Halom"; // gemma4:31b
 "Memory widget" = "Memória";
 "Static width" = "Fix szélesség";
 "Tachometer widget" = "Fordulatszámmérő";
 "State widget" = "Állapot";
-"Text widget" = "Tekstbox"; // translategemma:4b
-"Battery details widget" = "A akkumulátor részletei widget"; // translategemma:4b
+"Text widget" = "Szöveg-widget"; // gemma4:31b
+"Battery details widget" = "Akkumulátor részletek widgetje"; // gemma4:31b
 "Show symbols" = "Szimbólumok mutatása";
 "Label widget" = "Címke";
 "Number of reads in the chart" = "Értékek száma a grafikonon";
@@ -223,46 +241,47 @@
 "Color of upload" = "Feltöltés színe";
 "Monospaced font" = "Mono betűtípus";
 "Reverse order" = "Fordított sorrend";
-"Chart history" = "Grafikonok története"; // translategemma:4b
-"Default color" = "Alapérték"; // translategemma:4b
-"Transparent when no activity" = "Árnyalatless, ha nincs tevékenység"; // translategemma:4b
-"Constant color" = "Konstans"; // translategemma:4b
+"Chart history" = "Grafikon története"; // gemma4:31b
+"Default color" = "Alapértelmezett"; // gemma4:31b
+"Transparent when no activity" = "Átlátszó, ha nincs aktivitás"; // gemma4:31b
+"Constant color" = "Állandó"; // gemma4:31b
+"Custom..." = "Egyéni...";
+"Icon widget" = "Ikon-widget";
+"Animate icon" = "Ikon animálása";
 
 // Module Kit
 "Open module settings" = "Modul beállításainak megnyitása";
-"Select widget" = "%0 modul kiválasztása";
-"Open widget settings" = "Modul beállításainak megnyitása";
 "Update interval" = "Frissítési időköz";
+"Live" = "Élő";
 "Usage history" = "Használati előzmények";
 "Details" = "Részletek";
 "Top processes" = "Top folyamatok";
 "Pictogram" = "Piktogram";
 "Module" = "Modul";
 "Widgets" = "Widgetek";
-"Popup" = "Felugrik";
+"Popup" = "Felugró ablak";
 "Notifications" = "Értesítések";
 "Merge widgets" = "Widgetek egyesítése";
 "No available widgets to configure" = "Nincs elérhető widget a beállításhoz";
-"No options to configure for the popup in this module" = "A modul lenyíló ablakához nem tartozik beállítás";
+"No options to configure for the popup in this module" = "A modul felugró ablakához nem tartozik beállítás";
 "Process" = "Folyamat"; // translategemma:4b
-"Kill process" = "Átírd a folyamatot"; // translategemma:4b
+"Kill process" = "Folyamat leállítása"; // gemma4:31b
 "Keyboard shortcut" = "Billentyűparancs"; // translategemma:4b
-"Listening..." = "Hallgat..."; // translategemma:4b
+"Listening..." = "Figyel..."; // gemma4:31b
+"Open in browser" = "Megnyitás böngészőben"; // qwen3.8:27b
+"Open module" = "Modul megnyitása"; // qwen3.8:27b
 
 // Modules
 "Number of top processes" = "Top folyamatok száma";
 "Update interval for top processes" = "Top folyamatok frissítési időköze";
-"Notification level" = "Értesítési szint";
 "Chart color" = "Diagram színe";
-"Main chart scaling" = "Fődiagram méretezése"; // translategemma:4b
-"Scale value" = "Skálázási érték"; // translategemma:4b
-"Text widget value" = "A szöveges widget értéke"; // translategemma:4b
-"Combined processes" = "Összetett folyamatok"; // translategemma:4b
+"Main chart scaling" = "Főgrafikon skálázása"; // gemma4:31b
+"Scale value" = "Skála értéke"; // gemma4:31b
+"Text widget value" = "Szövegwidzset értéke"; // gemma4:31b
+"Combined processes" = "Csoportosított folyamatok"; // gemma4:31b
 
 // CPU
 "CPU usage" = "CPU használat";
-"CPU temperature" = "CPU hőmérséklet";
-"CPU frequency" = "CPU frekvencia";
 "System" = "Rendszer";
 "User" = "Felhasználó";
 "Idle" = "Tétlenség";
@@ -276,51 +295,42 @@
 "5 minutes" = "5 perc";
 "15 minutes" = "15 perc";
 "CPU usage threshold" = "CPU használati küszöb";
-"CPU usage is" = "%0 a CPU használat";
 "Efficiency cores" = "Energiatakarékos magok";
 "Performance cores" = "Teljesítményre optimalizált magok";
+"Super cores" = "Szupermagok"; // qwen3.8:27b
 "System color" = "Rendszer színe";
 "User color" = "Felhasználó színe";
 "Idle color" = "Tétlenség színe";
 "Cluster grouping" = "Csoportosítás";
 "Efficiency cores color" = "Energiatakarékos magok színe";
 "Performance cores color" = "Teljesítmény magok színe";
+"Super cores color" = "Super magok színe"; // qwen3.8:27b
 "Total load" = "Teljes terheltség";
 "System load" = "Rendszer terheltség";
 "User load" = "Felhasználó terheltség";
 "Efficiency cores load" = "Energiatakarékos magok terheltsége";
 "Performance cores load" = "Teljesítmény magok terheltsége";
-"All cores" = "Minden mag"; // translategemma:4b
-"Load per core" = "Egy magonként betöltött mennyiség"; // translategemma:4b
-"Efficiency core" = "Hatékony működés alapja"; // translategemma:4b
-"Performance core" = "Teljesítmény alap"; // translategemma:4b
-"Super core" = "Kiemelt teljesítmény"; // translategemma:4b
+"Super cores load" = "Super magok terhelése"; // qwen3.8:27b
+"All cores" = "Összes mag"; // gemma4:31b
+"Load per core" = "Terhelés magonként"; // gemma4:31b
+"Efficiency core" = "Hatékonysági mag"; // gemma4:31b
+"Performance core" = "Teljesítményű mag"; // gemma4:31b
+"Super core" = "Szuper mag"; // gemma4:31b
 
 // GPU
 "GPU to show" = "Megjelenítendő GPU";
 "Show GPU type" = "GPU típus mutatása";
-"GPU enabled" = "GPU bekapcsolva";
-"GPU disabled" = "GPU kikapcsolva";
-"GPU temperature" = "GPU hőmérséklet";
 "GPU utilization" = "GPU terhelés";
-"Vendor" = "Gyártó";
 "Model" = "Modell";
 "Status" = "Állapot";
-"Active" = "Aktív";
-"Non active" = "Inaktív";
-"Fan speed" = "Ventilátor sebesség";
-"Core clock" = "Mag órajel";
-"Memory clock" = "Memória órajel";
-"Utilization" = "Felhasználás";
-"Render utilization" = "Render használat";
-"Tiler utilization" = "Tiler használat";
 "GPU usage threshold" = "GPU használati küszöb";
 "GPU usage is" = "%0 a GPU használat";
+"ANE utilization" = "ANE kihasználtság"; // qwen3.8:27b
+"Memory usage history" = "Memóriahasználati előzmények";
 
 // RAM
 "Memory usage" = "Memóriahasználat";
 "Memory pressure" = "Memóriaterhelés";
-"Total" = "Teljes";
 "Used" = "Felhasznált";
 "App" = "Alkalmazás";
 "Wired" = "Nem lapozható";
@@ -337,6 +347,8 @@
 "Free memory (less than)" = "Szabad memória (kevesebb mint)";
 "Swap size" = "Swap mérete";
 "Free RAM is" = "%0 a szabad RAM";
+"Pressure" = "Nyomás"; // qwen3.8:27b
+"Pressure level" = "Nyomásszint"; // qwen3.8:27b
 
 // Disk
 "Show removable disks" = "Eltávolítható adattárolók megjelenítése";
@@ -350,16 +362,35 @@
 "Read color" = "Olvasás színe";
 "Write color" = "Írás színe";
 "Disk usage" = "Lemez használat";
-"Total read" = "Teljes olvasott"; // translategemma:4b
-"Total written" = "Teljes írásos"; // translategemma:4b
-"Write speed" = "Ír"; // translategemma:4b
-"Read speed" = "Olvassa el"; // translategemma:4b
-"Drives" = "Üzemek"; // translategemma:4b
-"SMART data" = "SMART adatok"; // translategemma:4b
+"Total read" = "Összes olvasás"; // gemma4:31b
+"Total written" = "Összesen írt"; // gemma4:31b
+"File system" = "Fájlrendszer"; // gemma4:31b-it-qat
+"Connection type" = "Kapcsolat típusa"; // gemma4:31b-it-qat
+"BSD name" = "BSD név"; // gemma4:31b-it-qat
+"Encrypted" = "Titkosított"; // gemma4:31b-it-qat
+"Writable" = "Írható"; // gemma4:31b-it-qat
+"Drives" = "Meghajtók"; // gemma4:31b
+"Power cycles" = "Beindítási ciklusok száma"; // gemma4:31b
+"Power on hours" = "Működési órák"; // gemma4:31b
+"Critical warning" = "Kritikus figyelmeztetés"; // gemma4:31b-it-qat
+"Available spare" = "Elérhető tartalék"; // gemma4:31b-it-qat
+"Unsafe shutdowns" = "Nem biztonságos leállítások"; // gemma4:31b-it-qat
+"Media errors" = "Hordozó hibák"; // gemma4:31b-it-qat
+"Threshold" = "Küszöb"; // gemma4:31b-it-qat
+"Spare below threshold" = "Tartalék a küszöb alatt"; // gemma4:31b-it-qat
+"Temperature out of range" = "Hőmérséklet a tartományon kívül"; // gemma4:31b-it-qat
+"Reliability degraded" = "Romlott megbízhatóság"; // gemma4:31b-it-qat
+"Read-only mode" = "Csak olvasható mód"; // gemma4:31b-it-qat
+"Backup failed" = "A biztonsági mentés nem sikerült"; // gemma4:31b-it-qat
+"All disks" = "Minden lemez"; // qwen3.8:27b
+"Disk details" = "Lemez részletek"; // qwen3.8:27b
+"Main color" = "Fő szín"; // qwen3.8:27b
+"Read / Write history" = "Olvasás / írás előzmények"; // qwen3.8:27b
+"mounted" = "csatolva"; // qwen3.8:27b
+"removable" = "eltávolítható"; // qwen3.8:27b
 
 // Sensors
-"Temperature unit" = "Hőmérséklet mértékegysége";
-"Celsius" = "Celsius";
+"Celsius" = "Celsziusz"; // gemma4:31b
 "Fahrenheit" = "Fahrenheit";
 "Save the fan speed" = "Ventilátor sebesség mentése";
 "Fan" = "Ventilátor";
@@ -370,6 +401,12 @@
 "Show unknown sensors" = "Ismeretlen szenzorok megjelenítése";
 "Install fan helper" = "Ventilátor segítő telepítése";
 "Uninstall fan helper" = "Ventilátor segítő törlése";
+"Approve in System Settings ▸ Login Items" = "Hagyja jóvá a Rendszerbeállítások ▸ Bejelentkezési elemek"; // gemma4:31b
+"Fan helper needs your approval" = "A ventilátor-segédprogramnak szükség van az Ön jóváhagyására"; // gemma4:31b
+"To control the fans, enable Stats in System Settings ▸ Login Items." = "A ventilátorok vezérléséhez engedélyezze a Stats-t a Rendszerbeállítások ▸ Bejelentkezési elemekben."; // gemma4:31b
+"Open Login Items" = "Nyisd meg a bejelentkezési elemeket"; // gemma4:31b
+"Could not enable the fan helper" = "Nem sikerült aktiválni a ventilátor segédprogramot"; // gemma4:31b
+"Open System Settings ▸ Login Items, make sure Stats is allowed in the background, then try again." = "Nyissa meg a Rendszerbeállítások ▸ Bejelentkezési elemek menüt, győződjön meg róla, hogy a Stats engedélyezve van a háttérben, majd próbálja újra."; // gemma4:31b
 "Fan value" = "Ventilátor érték";
 "Turn off fan" = "Ventilátor kikapcsolása";
 "You are going to turn off the fan. This is not recommended action that can damage your mac, are you sure you want to do that?" = "A ventilátor ki lesz kapcsolva. Ez a művelet károsíthatja a macjét, ezért nem ajánlott. Biztosan ki akarja kapcsolni a ventilátort?";
@@ -377,21 +414,20 @@
 "Left fan" = "Bal ventilátor";
 "Right fan" = "Jobb ventilátor";
 "Fastest fan" = "Leggyorsabb ventilátor";
-"Sensor to show" = "Érzékelő, amely..."; // translategemma:4b
+"Sensor to show" = "Megmutatandó szenzor"; // gemma4:31b
 
 // Network
+"Allow access to Wi-Fi details" = "Wi-Fi részletek elérésének engedélyezése";
+"Open Location Settings" = "Helymeghatározási beállítások megnyitása";
 "Uploading" = "Feltöltés";
 "Downloading" = "Letöltés";
-"Public IP" = "Publikus IP";
-"Local IP" = "Helyi IP";
+"Public IP" = "Nyilvános IP";
+"Local IP" = "Lokális IP";
 "Interface" = "Interfész";
+"Up" = "Engedélyezve";
+"Down" = "Letiltva";
 "Physical address" = "Fizikai cím";
 "Refresh" = "Frissítés";
-"Click to copy public IP address" = "Kattints a publikus IP cím másolásához";
-"Click to copy local IP address" = "Kattints a helyi IP cím másolásához";
-"Click to copy wifi name" = "Kattints a Wi-Fi nevének másolásához";
-"Click to copy mac address" = "Kattints a fizikai cím másolásához";
-"No connection" = "Nincs kapcsolat";
 "Network interface" = "Hálózati interfész kiválasztása";
 "Total download" = "Fogadott adatok";
 "Total upload" = "Küldött adatok";
@@ -401,14 +437,14 @@
 "Reset data usage" = "Adathasználati adatok alaphelyzetbe állítása";
 "VPN mode" = "VPN mód";
 "Standard" = "Szabvány";
+"Wi-Fi standard" = "Wi-Fi-szabvány";
 "Security" = "Biztonság";
 "Channel" = "Csatorna";
-"Common scale" = "Azonos méretezés";
 "Autodetection" = "Automatikus észlelés";
 "Widget activation threshold" = "Widget aktivációs küszöbe";
 "Internet connection" = "Internet kapcsolat";
-"Active state color" = "Aktív állapot színe";
-"Nonactive state color" = "Inaktív állapot színe";
+"Online" = "Online";
+"Offline" = "Offline";
 "Connectivity host" = "Kapcsolati gazdagép";
 "Leave empty to disable the check" = "Hagyd üresen az ellenőrzés kikapcsolásához";
 "Connectivity history" = "Kapcsolati előzmények";
@@ -416,29 +452,33 @@
 "Every hour" = "Óránként";
 "Every 12 hours" = "12 óránként";
 "Every 24 hours" = "24 óránként";
-"Network activity" = "Hálózati tevékenység";
 "Last reset" = "Utolsó visszaállítás óta eltelt idő: %0";
-"Latency" = "Válaszkazán"; // translategemma:4b
-"Upload speed" = "Feltöltés"; // translategemma:4b
-"Download speed" = "Letöltés"; // translategemma:4b
+"Latency" = "Látencia"; // gemma4:31b
+"Jitter" = "Késleltetés ingadozása";
 "Address" = "Cím"; // translategemma:4b
 "WiFi network" = "WiFi hálózat"; // translategemma:4b
-"Local IP changed" = "A helyi IP-cím megváltozott"; // translategemma:4b
-"Public IP changed" = "A nyilvános IP-címet megváltoztatták"; // translategemma:4b
-"Previous IP" = "Korábbi IP cím: %0"; // translategemma:4b
-"New IP" = "Új IP cím: %0"; // translategemma:4b
-"Internet connection lost" = "Az internetkapcsolat megszűnt"; // translategemma:4b
-"Internet connection established" = "Az internetkapcsolat létrejött"; // translategemma:4b
-"Show country code instead of emoji" = "Használjon országkódot, nem pedig emojit."; // translategemma:4b
+"Local IP changed" = "A lokális IP megváltozott"; // gemma4:31b
+"Public IP changed" = "A nyilvános IP-cím megváltozott"; // gemma4:31b
+"Previous IP" = "Előző IP-cím: %0"; // gemma4:31b
+"New IP" = "Új IP-cím: %0"; // gemma4:31b
+"Internet connection lost" = "Internetkapcsolat megszakadt"; // gemma4:31b
+"Internet connection established" = "Internetkapcsolat létrehozva"; // gemma4:31b
+"Show country code instead of emoji" = "Mutassa az országkódot az emoji helyett"; // gemma4:31b
+"DNS Server" = "DNS szerver"; // qwen3.8:27b
+"Noise" = "Zaj"; // qwen3.8:27b
+"Signal" = "Jel"; // qwen3.8:27b
+"Speed" = "Sebesség"; // qwen3.8:27b
+"Link speed" = "Kapcsolati sebesség";
+"Network interface changed" = "Hálózati interfész módosult"; // qwen3.8:27b
+"WiFi network changed" = "WiFi hálózat módosult"; // qwen3.8:27b
+"This will be visible in the text widget" = "Ez látható lesz a szöveges widgeten"; // qwen3.8:27b
 
 // Battery
-"Level" = "Töltöttségi szint";
 "Source" = "Forrás";
 "AC Power" = "Hálózati tápellátás";
 "Battery Power" = "Akkumulátor tápellátás";
 "Time" = "Időtartam";
 "Health" = "Állapot";
-"Amperage" = "Áramerősség";
 "Voltage" = "Feszültség";
 "Cycles" = "Ciklusok";
 "Temperature" = "Hőmérséklet";
@@ -449,7 +489,6 @@
 "Time to charge" = "Idő a feltöltésig";
 "Calculating" = "Kiszámítás";
 "Fully charged" = "Teljesen feltöltve";
-"Not connected" = "Nincs csatlakoztatva";
 "Low level notification" = "Alacsony töltöttség értesítés";
 "High level notification" = "Magas töltöttség értesítés";
 "Low battery" = "Alacsony akkumulátor töltöttség";
@@ -461,30 +500,33 @@
 "Time and percentage" = "Időtartam és százalék";
 "Time format" = "Időformátum";
 "Hide additional information when full" = "További információk elrejtése, ha teljesen fel van töltve";
-"Last charge" = "Utolsó töltés";
-"Capacity" = "Kapacitás";
-"current / maximum / designed" = "jelenlegi / maximum / gyári";
-"Low power mode" = "Energia takarékos mód";
 "Percentage inside the icon" = "Százalék megjelenítése az ikonban";
-"Colorize battery" = "Akkumlátor színezése";
-"Charging current" = "Töltési áram"; // translategemma:4b
-"Charging Voltage" = "Töltési feszültség"; // translategemma:4b
-"Charger state inside the battery" = "A töltő állapot a akkumulátorban"; // translategemma:4b
+"Charger state inside the battery" = "Töltési állapot az akkumulátoron belül"; // gemma4:31b
+"Max capacity" = "Maximális kapacitás"; // gemma4:31b
+"Designed capacity" = "Tervezett kapacitás"; // gemma4:31b
+"On hold" = "Várakozásban"; // gemma4:31b
+"On battery" = "Akkumulátorról"; // gemma4:31b
+"Plugged in" = "Csatlakoztatva"; // gemma4:31b
+"Charging" = "Töltés"; // gemma4:31b
+"Level" = "Szint"; // qwen3.8:27b
 
 // Bluetooth
-"Battery to show" = "Akkumulátor megjelenítése";
 "No Bluetooth devices are available" = "Nincs elérhető Bluetooth eszköz";
+"Bluetooth threshold" = "Bluetooth-küszöb"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "Órák";
 "Time zone" = "Időzóna";
 "Local" = "Helyi";
 "Calendar" = "Naptár"; // translategemma:4b
-"Show week numbers" = "Mutassa meg a hetek számát"; // translategemma:4b
+"Show week numbers" = "Mutasd a heti számokat"; // gemma4:31b
 "Local time" = "Helyi idő"; // translategemma:4b
-"Add new clock" = "Hozzon létre új órát"; // translategemma:4b
-"Delete selected clock" = "Telenóra törlése"; // translategemma:4b
-"Help with datetime format" = "Segítség a dátum és idő formázásában"; // translategemma:4b
-"Sync with NTP server" = "Sinkolás az NTP szerverrel"; // translategemma:4b
+"Add new clock" = "Új óra hozzáadása"; // gemma4:31b
+"Delete selected clock" = "Töröld a kiválasztott órát"; // gemma4:31b
+"Help with datetime format" = "Segítség a dátum- és időformátumhoz"; // gemma4:31b
+"Sync with NTP server" = "Szinkronizálás NTP szerverrel"; // gemma4:31b
+"Previous month" = "Elmúlt hónap"; // gemma4:31b
+"Next month" = "Következő hónap"; // gemma4:31b
 
 // Colors
 "Based on utilization" = "Használat függő";
@@ -518,3 +560,25 @@
 "Pink" = "Rózsaszín";
 "Teal" = "Zöldeskék";
 "Indigo" = "Indigó";
+
+// System Stats
+"Authorization" = "Hitelesítés"; // qwen3.8:27b
+"Identificator" = "Azonosító"; // qwen3.8:27b
+"Plan" = "Csomag"; // qwen3.8:27b
+"Monitoring" = "Figyelés"; // qwen3.8:27b
+"Modules" = "Modulok";
+"Control" = "Vezérlés"; // qwen3.8:27b
+"Update" = "Frissítés"; // qwen3.8:27b
+"Sign in" = "Bejelentkezés"; // qwen3.8:27b
+"Sign out" = "Kijelentkezés"; // qwen3.8:27b
+"Deregister" = "Regisztráció törlése"; // qwen3.8:27b
+"Hosts" = "Hostok"; // qwen3.8:27b
+"Machines" = "Gépek"; // qwen3.8:27b
+"No hosts yet" = "Még nincs host"; // qwen3.8:27b
+"No machines yet" = "Még nincsenek gépek"; // qwen3.8:27b
+"Get notified when a device goes offline or hits a threshold" = "Értesítést kapsz, amikor egy eszköz offline lesz vagy eléri a küszöbértéket"; // qwen3.8:27b
+"It is not recommended to enable remote control unless you know what you are doing." = "Nem ajánlott a távvezérlés engedélyezése, hacsak nem tudod, mit csinálsz."; // qwen3.8:27b
+"Live CPU, RAM, disk and network metrics" = "Élő CPU, RAM, lemez és hálózati metrikák"; // qwen3.8:27b
+"Login to System Stats to see your devices" = "Bejelentkezés a System Stats-ba az eszközöid megtekintéséhez"; // qwen3.8:27b
+"Monitor HTTP, ICMP and custom endpoints" = "HTTP, ICMP és egyedi végpontok figyelése"; // qwen3.8:27b
+"Monitor and control your Macs from anywhere. Sign in to your System Stats account to see all your devices and hosts in one place." = "Kövesd nyomon és irányítsd a Macjeidet bárhol. Jelentkezz be a System Stats fiókodba, hogy egy helyen lásd az összes eszközödet és hostodat."; // qwen3.8:27b

@@ -41,7 +41,7 @@ internal class Settings: NSStackView, Settings_v {
     internal func load(widgets: [widget_t]) {}
     
     internal func setList(_ list: [BLEDevice]) {
-        if self.list.count != list.count && !self.list.isEmpty {
+        if Set(self.list.keys) != Set(list.map({ $0.id })) && !self.list.isEmpty {
             self.section.removeFromSuperview()
             self.section = PreferencesSection()
             self.addArrangedSubview(self.section)
@@ -59,12 +59,12 @@ internal class Settings: NSStackView, Settings_v {
         
         list.forEach { (d: BLEDevice) in
             if self.list[d.id] == nil {
-                let btn = switchView(
+                let btn = self.switchView(
                     action: #selector(self.handleSelection),
                     state: d.state
                 )
                 btn.identifier = NSUserInterfaceItemIdentifier(rawValue: "\(d.uuid?.uuidString ?? d.address)")
-                section.add(PreferencesRow(d.name, component: btn))
+                self.section.add(PreferencesRow(d.name, component: btn))
                 self.list[d.id] = true
             }
         }

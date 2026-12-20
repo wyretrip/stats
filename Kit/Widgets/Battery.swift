@@ -12,6 +12,7 @@
 import Cocoa
 
 public class BatteryWidget: WidgetWrapper {
+    private let textCache = WidgetTextCache()
     private var additional: String = "none"
     private var timeFormat: String = "short"
     private var iconState: Bool = true
@@ -70,17 +71,19 @@ public class BatteryWidget: WidgetWrapper {
         var charging: Bool = false
         var ACStatus: Bool = false
         var optimizedCharging: Bool = false
+        var timeFormat: String = "short"
         self.queue.sync {
             percentage = self._percentage
             time = self._time
             charging = self._charging
             ACStatus = self._ACStatus
             optimizedCharging = self._optimizedCharging
+            timeFormat = self.timeFormat
         }
         
         var width: CGFloat = 0
         var x: CGFloat = 0
-        let isShortTimeFormat: Bool = self.timeFormat == "short"
+        let isShortTimeFormat: Bool = timeFormat == "short"
         
         if !self.hideAdditionalWhenFull || (self.hideAdditionalWhenFull && percentage != 1 && !optimizedCharging) {
             switch self.additional {
@@ -166,18 +169,17 @@ public class BatteryWidget: WidgetWrapper {
         
         let bPX: CGFloat = batteryFrame.bounds.origin.x + batteryFrame.bounds.width + 1
         let bPY: CGFloat = batteryFrame.bounds.origin.y + batteryFrame.bounds.height/2 - 2
-        let batteryPoint = NSBezierPath(roundedRect: NSRect(x: bPX - 1, y: bPY, width: 3, height: 4), xRadius: 2, yRadius: 2)
+        let bPr: CGFloat = 1
+        let bPRect = NSRect(x: bPX, y: bPY, width: 2, height: 4)
+        let batteryPoint = NSBezierPath()
+        batteryPoint.move(to: CGPoint(x: bPRect.minX, y: bPRect.minY))
+        batteryPoint.line(to: CGPoint(x: bPRect.maxX - bPr, y: bPRect.minY))
+        batteryPoint.appendArc(withCenter: CGPoint(x: bPRect.maxX - bPr, y: bPRect.minY + bPr), radius: bPr, startAngle: -90, endAngle: 0)
+        batteryPoint.line(to: CGPoint(x: bPRect.maxX, y: bPRect.maxY - bPr))
+        batteryPoint.appendArc(withCenter: CGPoint(x: bPRect.maxX - bPr, y: bPRect.maxY - bPr), radius: bPr, startAngle: 0, endAngle: 90)
+        batteryPoint.line(to: CGPoint(x: bPRect.minX, y: bPRect.maxY))
+        batteryPoint.close()
         batteryPoint.fill()
-        
-        let batteryPointSeparator = NSBezierPath()
-        batteryPointSeparator.move(to: CGPoint(x: bPX, y: batteryFrame.bounds.origin.y))
-        batteryPointSeparator.line(to: CGPoint(x: bPX, y: batteryFrame.bounds.origin.y + batteryFrame.bounds.height))
-        ctx.saveGState()
-        ctx.setBlendMode(.destinationOut)
-        NSColor.white.set()
-        batteryPointSeparator.lineWidth = borderWidth
-        batteryPointSeparator.stroke()
-        ctx.restoreGState()
         width += 2 // add battery point width
         
         if let percentage {
@@ -233,7 +235,7 @@ public class BatteryWidget: WidgetWrapper {
         } else {
             let attributes = [
                 NSAttributedString.Key.font: NSFont.systemFont(ofSize: 11, weight: .regular),
-                NSAttributedString.Key.foregroundColor: isDarkMode ? NSColor.white : NSColor.textColor,
+                NSAttributedString.Key.foregroundColor: self.isDarkMode ? NSColor.white : NSColor.textColor,
                 NSAttributedString.Key.paragraphStyle: NSMutableParagraphStyle()
             ]
             
@@ -263,40 +265,39 @@ public class BatteryWidget: WidgetWrapper {
     }
     
     private func drawOneRow(value: String, x: CGFloat) -> CGFloat {
-        let attributes = [
-            NSAttributedString.Key.font: NSFont.systemFont(ofSize: 12, weight: .regular),
-            NSAttributedString.Key.foregroundColor: isDarkMode ? NSColor.white : NSColor.textColor,
-            NSAttributedString.Key.paragraphStyle: NSMutableParagraphStyle()
-        ]
+        let dark = self.isDarkMode
+        let entry = self.textCache.entry(value, key: "one\(dark)") {
+            [
+                NSAttributedString.Key.font: NSFont.systemFont(ofSize: 12, weight: .regular),
+                NSAttributedString.Key.foregroundColor: dark ? NSColor.white : NSColor.textColor,
+                NSAttributedString.Key.paragraphStyle: NSMutableParagraphStyle()
+            ]
+        }
         
-        let rowWidth = value.widthOfString(usingFont: .systemFont(ofSize: 12, weight: .regular))
-        let rect = CGRect(x: x, y: (Constants.Widget.height-13)/2, width: rowWidth, height: 12)
-        let str = NSAttributedString.init(string: value, attributes: attributes)
-        str.draw(with: rect)
+        let rect = CGRect(x: x, y: (Constants.Widget.height-13)/2, width: entry.width, height: 12)
+        entry.string.draw(with: rect)
         
-        return rowWidth
+        return entry.width
     }
     
     private func drawTwoRows(first: String, second: String, x: CGFloat) -> CGFloat {
-        let style = NSMutableParagraphStyle()
-        style.alignment = .center
-        let attributes = [
-            NSAttributedString.Key.font: NSFont.systemFont(ofSize: 9, weight: .regular),
-            NSAttributedString.Key.foregroundColor: NSColor.textColor,
-            NSAttributedString.Key.paragraphStyle: style
-        ]
+        let attributes: () -> [NSAttributedString.Key: Any] = {
+            let style = NSMutableParagraphStyle()
+            style.alignment = .center
+            return [
+                NSAttributedString.Key.font: NSFont.systemFont(ofSize: 9, weight: .regular),
+                NSAttributedString.Key.foregroundColor: NSColor.textColor,
+                NSAttributedString.Key.paragraphStyle: style
+            ]
+        }
         let rowHeight: CGFloat = self.frame.height / 2
         
-        let rowWidth = max(
-            first.widthOfString(usingFont: .systemFont(ofSize: 9, weight: .regular)),
-            second.widthOfString(usingFont: .systemFont(ofSize: 9, weight: .regular))
-        )
+        let top = self.textCache.entry(first, key: "two", attributes: attributes)
+        let bottom = self.textCache.entry(second, key: "two", attributes: attributes)
+        let rowWidth = max(top.width, bottom.width)
         
-        var str = NSAttributedString.init(string: first, attributes: attributes)
-        str.draw(with: CGRect(x: x, y: rowHeight+1, width: rowWidth, height: rowHeight))
-        
-        str = NSAttributedString.init(string: second, attributes: attributes)
-        str.draw(with: CGRect(x: x, y: 1, width: rowWidth, height: rowHeight))
+        top.string.draw(with: CGRect(x: x, y: rowHeight+1, width: rowWidth, height: rowHeight))
+        bottom.string.draw(with: CGRect(x: x, y: 1, width: rowWidth, height: rowHeight))
         
         return rowWidth
     }
@@ -378,38 +379,41 @@ public class BatteryWidget: WidgetWrapper {
     }
     
     public func setValue(percentage: Double? = nil, ACStatus: Bool? = nil, isCharging: Bool? = nil, optimizedCharging: Bool? = nil, time: Int? = nil) {
-        var updated: Bool = false
-        let timeFormat: String = Store.shared.string(key: "\(self.title)_timeFormat", defaultValue: self.timeFormat)
-        
-        if self._percentage != percentage {
-            self._percentage = percentage
-            updated = true
-        }
-        if let status = ACStatus, self._ACStatus != status {
-            self._ACStatus = status
-            updated = true
-        }
-        if let charging = isCharging, self._charging != charging {
-            self._charging = charging
-            updated = true
-        }
-        if let time = time, self._time != time {
-            self._time = time
-            updated = true
-        }
-        if self.timeFormat != timeFormat {
-            self.timeFormat = timeFormat
-            updated = true
-        }
-        if let state = optimizedCharging, self._optimizedCharging != state {
-            self._optimizedCharging = state
-            updated = true
+        let updated = self.queue.sync { () -> Bool in
+            var updated: Bool = false
+            let timeFormat: String = Store.shared.string(key: "\(self.title)_timeFormat", defaultValue: self.timeFormat)
+            
+            if self._percentage != percentage {
+                self._percentage = percentage
+                updated = true
+            }
+            if let status = ACStatus, self._ACStatus != status {
+                self._ACStatus = status
+                updated = true
+            }
+            if let charging = isCharging, self._charging != charging {
+                self._charging = charging
+                updated = true
+            }
+            if let time = time, self._time != time {
+                self._time = time
+                updated = true
+            }
+            if self.timeFormat != timeFormat {
+                self.timeFormat = timeFormat
+                updated = true
+            }
+            if let state = optimizedCharging, self._optimizedCharging != state {
+                self._optimizedCharging = state
+                updated = true
+            }
+            
+            return updated
         }
         
         if updated {
-            self.needsDisplay = true
             DispatchQueue.main.async(execute: {
-                self.display()
+                self.needsDisplay = true
             })
         }
     }
@@ -425,24 +429,24 @@ public class BatteryWidget: WidgetWrapper {
         }
         
         view.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Additional information"), component: selectView(
+            PreferencesRow(localizedString("Additional information"), component: self.selectView(
                 action: #selector(self.toggleAdditional),
                 items: additionalOptions,
                 selected: self.additional
             )),
-            PreferencesRow(localizedString("Hide additional information when full"), component: switchView(
+            PreferencesRow(localizedString("Hide additional information when full"), component: self.switchView(
                 action: #selector(self.toggleHideAdditionalWhenFull),
                 state: self.hideAdditionalWhenFull
             )),
-            PreferencesRow(localizedString("Colorize"), component: switchView(
+            PreferencesRow(localizedString("Colorize"), component: self.switchView(
                 action: #selector(self.toggleColor),
                 state: self.colorState
             )),
-            PreferencesRow(localizedString("XL size"), component: switchView(
+            PreferencesRow("XL size", component: self.switchView(
                 action: #selector(self.toggleXLSize),
                 state: self.xlSizeState
             )),
-            PreferencesRow(localizedString("Charger state inside the battery"), component: switchView(
+            PreferencesRow(localizedString("Charger state inside the battery"), component: self.switchView(
                 action: #selector(self.toggleChargerIconInside),
                 state: self.chargerIconInside
             ))
@@ -484,6 +488,7 @@ public class BatteryWidget: WidgetWrapper {
 }
 
 public class BatteryDetailsWidget: WidgetWrapper {
+    private let textCache = WidgetTextCache()
     private var mode: String = "percentage"
     private var timeFormat: String = "short"
     
@@ -519,29 +524,40 @@ public class BatteryDetailsWidget: WidgetWrapper {
         
         var width: CGFloat = Constants.Widget.margin.x*2
         let x: CGFloat = Constants.Widget.margin.x
-        let isShortTimeFormat: Bool = self.timeFormat == "short"
         
-        switch self.mode {
+        var mode: String = "percentage"
+        var timeFormat: String = "short"
+        var percentage: Double? = nil
+        var time: Int = 0
+        self.queue.sync {
+            mode = self.mode
+            timeFormat = self.timeFormat
+            percentage = self.percentage
+            time = self.time
+        }
+        let isShortTimeFormat: Bool = timeFormat == "short"
+        
+        switch mode {
         case "percentage":
             var value = "n/a"
-            if let percentage = self.percentage {
+            if let percentage {
                 value = "\(Int((percentage.rounded(toPlaces: 2)) * 100))%"
             }
             width = self.drawOneRow(value: value, x: x).rounded(.up)
         case "time":
             width = self.drawOneRow(
-                value: Double(self.time*60).printSecondsToHoursMinutesSeconds(short: isShortTimeFormat),
+                value: Double(time*60).printSecondsToHoursMinutesSeconds(short: isShortTimeFormat),
                 x: x
             ).rounded(.up)
         case "percentageAndTime":
             var value = "n/a"
-            if let percentage = self.percentage {
+            if let percentage {
                 value = "\(Int((percentage.rounded(toPlaces: 2)) * 100))%"
             }
-            if self.time > 0 {
+            if time > 0 {
                 width = self.drawTwoRows(
                     first: value,
-                    second: Double(self.time*60).printSecondsToHoursMinutesSeconds(short: isShortTimeFormat),
+                    second: Double(time*60).printSecondsToHoursMinutesSeconds(short: isShortTimeFormat),
                     x: x
                 ).rounded(.up)
             } else {
@@ -549,12 +565,12 @@ public class BatteryDetailsWidget: WidgetWrapper {
             }
         case "timeAndPercentage":
             var value = "n/a"
-            if let percentage = self.percentage {
+            if let percentage {
                 value = "\(Int((percentage.rounded(toPlaces: 2)) * 100))%"
             }
-            if self.time > 0 {
+            if time > 0 {
                 width = self.drawTwoRows(
-                    first: Double(self.time*60).printSecondsToHoursMinutesSeconds(short: isShortTimeFormat),
+                    first: Double(time*60).printSecondsToHoursMinutesSeconds(short: isShortTimeFormat),
                     second: value,
                     x: x
                 ).rounded(.up)
@@ -568,65 +584,67 @@ public class BatteryDetailsWidget: WidgetWrapper {
     }
     
     private func drawOneRow(value: String, x: CGFloat) -> CGFloat {
-        let attributes = [
-            NSAttributedString.Key.font: NSFont.systemFont(ofSize: 12, weight: .regular),
-            NSAttributedString.Key.foregroundColor: isDarkMode ? NSColor.white : NSColor.textColor,
-            NSAttributedString.Key.paragraphStyle: NSMutableParagraphStyle()
-        ]
+        let dark = self.isDarkMode
+        let entry = self.textCache.entry(value, key: "one\(dark)") {
+            [
+                NSAttributedString.Key.font: NSFont.systemFont(ofSize: 12, weight: .regular),
+                NSAttributedString.Key.foregroundColor: dark ? NSColor.white : NSColor.textColor,
+                NSAttributedString.Key.paragraphStyle: NSMutableParagraphStyle()
+            ]
+        }
         
-        let rowWidth = value.widthOfString(usingFont: .systemFont(ofSize: 12, weight: .regular))
-        let rect = CGRect(x: x, y: (Constants.Widget.height-12)/2, width: rowWidth, height: 12)
-        let str = NSAttributedString.init(string: value, attributes: attributes)
-        str.draw(with: rect)
+        let rect = CGRect(x: x, y: (Constants.Widget.height-12)/2, width: entry.width, height: 12)
+        entry.string.draw(with: rect)
         
-        return rowWidth
+        return entry.width
     }
     
     private func drawTwoRows(first: String, second: String, x: CGFloat) -> CGFloat {
-        let style = NSMutableParagraphStyle()
-        style.alignment = .center
-        let attributes = [
-            NSAttributedString.Key.font: NSFont.systemFont(ofSize: 9, weight: .regular),
-            NSAttributedString.Key.foregroundColor: NSColor.textColor,
-            NSAttributedString.Key.paragraphStyle: style
-        ]
+        let attributes: () -> [NSAttributedString.Key: Any] = {
+            let style = NSMutableParagraphStyle()
+            style.alignment = .center
+            return [
+                NSAttributedString.Key.font: NSFont.systemFont(ofSize: 9, weight: .regular),
+                NSAttributedString.Key.foregroundColor: NSColor.textColor,
+                NSAttributedString.Key.paragraphStyle: style
+            ]
+        }
         let rowHeight: CGFloat = self.frame.height / 2
         
-        let rowWidth = max(
-            first.widthOfString(usingFont: .systemFont(ofSize: 9, weight: .regular)),
-            second.widthOfString(usingFont: .systemFont(ofSize: 9, weight: .regular))
-        )
+        let top = self.textCache.entry(first, key: "two", attributes: attributes)
+        let bottom = self.textCache.entry(second, key: "two", attributes: attributes)
+        let rowWidth = max(top.width, bottom.width)
         
-        var str = NSAttributedString.init(string: first, attributes: attributes)
-        str.draw(with: CGRect(x: x, y: rowHeight+1, width: rowWidth, height: rowHeight))
-        
-        str = NSAttributedString.init(string: second, attributes: attributes)
-        str.draw(with: CGRect(x: x, y: 1, width: rowWidth, height: rowHeight))
+        top.string.draw(with: CGRect(x: x, y: rowHeight+1, width: rowWidth, height: rowHeight))
+        bottom.string.draw(with: CGRect(x: x, y: 1, width: rowWidth, height: rowHeight))
         
         return rowWidth
     }
     
     public func setValue(percentage: Double? = nil, time: Int? = nil) {
-        var updated: Bool = false
-        let timeFormat: String = Store.shared.string(key: "\(self.title)_timeFormat", defaultValue: self.timeFormat)
-        
-        if self.percentage != percentage {
-            self.percentage = percentage
-            updated = true
-        }
-        if let time = time, self.time != time {
-            self.time = time
-            updated = true
-        }
-        if self.timeFormat != timeFormat {
-            self.timeFormat = timeFormat
-            updated = true
+        let updated = self.queue.sync { () -> Bool in
+            var updated: Bool = false
+            let timeFormat: String = Store.shared.string(key: "\(self.title)_timeFormat", defaultValue: self.timeFormat)
+            
+            if self.percentage != percentage {
+                self.percentage = percentage
+                updated = true
+            }
+            if let time = time, self.time != time {
+                self.time = time
+                updated = true
+            }
+            if self.timeFormat != timeFormat {
+                self.timeFormat = timeFormat
+                updated = true
+            }
+            
+            return updated
         }
         
         if updated {
-            self.needsDisplay = true
             DispatchQueue.main.async(execute: {
-                self.display()
+                self.needsDisplay = true
             })
         }
     }
@@ -637,7 +655,7 @@ public class BatteryDetailsWidget: WidgetWrapper {
         let view = SettingsContainerView()
         
         view.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Details"), component: selectView(
+            PreferencesRow(localizedString("Details"), component: self.selectView(
                 action: #selector(self.toggleMode),
                 items: BatteryInfo,
                 selected: self.mode
@@ -649,7 +667,9 @@ public class BatteryDetailsWidget: WidgetWrapper {
     
     @objc private func toggleMode(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String else { return }
-        self.mode = key
+        self.queue.sync {
+            self.mode = key
+        }
         Store.shared.set(key: "\(self.title)_\(self.type.rawValue)_mode", value: key)
         self.display()
     }

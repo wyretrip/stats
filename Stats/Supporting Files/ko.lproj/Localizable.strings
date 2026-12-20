@@ -27,7 +27,7 @@
 "Bluetooth" = "블루투스";
 "Open Bluetooth settings" = "블루투스 설정 열기";
 "Clock" = "시계";
-"Open Clock settings" = "시계 설정 ";
+"Open Clock settings" = "시계 설정 열기";
 
 // Words
 "Unknown" = "알 수 없음";
@@ -50,7 +50,6 @@
 "Characters" = "문자";
 "Short" = "짧은";
 "Long" = "긴";
-"Statistics" = "통계";
 "Max" = "최대";
 "Min" = "최소";
 "Reset" = "재설정";
@@ -59,7 +58,6 @@
 "Center alignment" = "가운데";
 "Right alignment" = "오른쪽";
 "Dashboard" = "대시보드";
-"Enabled" = "사용";
 "Disabled" = "사용 안 함";
 "Silent" = "조용하게";
 "Units" = "단위";
@@ -70,7 +68,6 @@
 "Cube" = "세제곱";
 "Logarithmic" = "로그";
 "Fixed scale" = "고정 스케일";
-"Cores" = "코어 수";
 "Core" = "코어";
 "Settings" = "설정";
 "Name" = "이름";
@@ -83,16 +80,18 @@
 "2 minutes" = "2분";
 "3 minutes" = "3분";
 "10 minutes" = "10분";
-"Import" = "불러오기";
-"Export" = "내보내기";
-"Separator" = "분리"; // translategemma:4b
+"Separator" = "구분선"; // gemma4:31b
 "Read" = "읽기"; // translategemma:4b
 "Write" = "쓰기";
-"Frequency" = "빈도"; // translategemma:4b
+"Frequency" = "주파수"; // gemma4:31b
 "Save" = "저장"; // translategemma:4b
 "Run" = "실행"; // translategemma:4b
 "Stop" = "중지"; // translategemma:4b
 "Uninstall" = "제거"; // translategemma:4b
+"Uninstalling…" = "제거 중…";
+"Could not confirm automatic fan control" = "팬이 자동으로 제어되는지 확인할 수 없습니다";
+"Fans may still be in manual mode. Remove the fan helper anyway?" = "팬이 아직 수동 모드일 수 있습니다. 그래도 팬 헬퍼를 제거하시겠습니까?";
+"Could not uninstall fan helper" = "팬 헬퍼를 제거할 수 없습니다";
 "1 sec" = "1초";
 "2 sec" = "2초";
 "3 sec" = "3초";
@@ -101,6 +100,8 @@
 "15 sec" = "15초";
 "30 sec" = "30초";
 "60 sec" = "60초";
+"Eject" = "추출"; // qwen3.8:27b
+"Enable" = "사용"; // qwen3.8:27b
 
 // Setup
 "Stats Setup" = "Stats 설정";
@@ -112,17 +113,20 @@
 "Finish setup" = "설정 완료";
 "Welcome to Stats" = "Stats에 오신 것을 환영합니다";
 "welcome_message" = "당신의 메뉴 바를 위한 무료 오픈 소스 macOS 시스템 모니터, Stats를 사용해 주셔서 감사합니다.";
+"Select preset" = "프리셋 선택"; // gemma4:31b
+"select_preset_message" = "시작 모듈 세트를 선택하세요. 나중에 설정에서 모든 것을 맞춤 설정할 수 있습니다."; // gemma4:31b
+"Default" = "기본값"; // gemma4:31b
+"Basic" = "기본"; // gemma4:31b
+"Recommended" = "권장"; // gemma4:31b
+"Extended" = "확장"; // gemma4:31b
 "Start the application automatically when starting your Mac" = "Mac 시동 시 애플리케이션 자동 시작";
-"Do not start the application automatically when starting your Mac" = "Mac 시동 시 애플리케이션 자동 시작 안함";
+"Do not start the application automatically when starting your Mac" = "Mac 시동 시 애플리케이션 자동 시작 안 함";
 "Do everything silently in the background (recommended)" = "모든 것을 백그라운드에서 조용하게 처리 (권장)";
 "Check for a new version on startup" = "시작할 때 새 버전 확인";
 "Check for a new version every day (once a day)" = "매일 새 버전 확인 (하루에 한 번)";
 "Check for a new version every week (once a week)" = "주마다 새 버전 확인 (일주일에 한 번)";
 "Check for a new version every month (once a month)" = "달마다 새 버전 확인 (한 달에 한 번)";
 "Never check for updates (not recommended)" = "업데이트 확인 안 함 (추천하지 않음)";
-"Anonymous telemetry for better development decisions" = "익명 사용정보를 통한 더 나은 개발 방향 결정";
-"Share anonymous telemetry data" = "익명 사용정보를 공유합니다";
-"Do not share anonymous telemetry data" = "익명 사용정보를 공유하지 않습니다";
 "The configuration is completed" = "설정이 완료되었습니다";
 "finish_setup_message" = "모든 것이 설정되었습니다! \n Stats는 무료 오픈 소스 도구이며 앞으로도 그럴 것입니다. \n 이 애플리케이션이 마음에 드셨다면 프로젝트를 후원 하실 수 있습니다. 늘 감사합니다!";
 
@@ -132,6 +136,7 @@
 "Successfully updated" = "성공적으로 업데이트되었습니다";
 "Stats was updated to v" = "Stats가 v%0 버전으로 업데이트되었습니다";
 "Reset settings text" = "모든 애플리케이션 설정이 재설정되고 다시 시작됩니다. 계속 진행하시겠습니까?";
+"Deregister text" = "기기가 System Stats에서 등록 해제되며 로그아웃됩니다. 정말로 진행하시겠습니까?"; // gemma4:31b-it-qat
 "Support text" = "Stats를 사용해 주셔서 감사합니다!\n\n 이 오픈 소스 프로젝트를 유지 관리하고 개선하는 데는 시간과 리소스가 필요합니다. 여러분의 지원은 모든 사람에게 신뢰할 수 있는 무료 애플리케이션을 계속 제공하는 데 도움이 됩니다.\n\nStats가 도움이 된다면 기여를 고려해 주세요. 여러분의 작은 도움이 큰 힘이 됩니다!";
 
 // Settings
@@ -144,9 +149,11 @@
 "No notifications available in this module" = "이 모듈에서 사용할 수 있는 알림이 없습니다";
 "Open Calendar" = "캘린더 열기";
 "Toggle the module" = "모듈 전환";
+"Preview is unavailable while module is disabled." = "모듈이 비활성화되어 있는 동안에는 미리보기를 사용할 수 없습니다.";
+"Open System Stats" = "System Stats 열기"; // gemma4:31b
+"Close module settings" = "모듈 설정 닫기"; // qwen3.8:27b
 
 // Application settings
-"Update application" = "애플리케이션 업데이트";
 "Check for updates" = "업데이트 확인";
 "At start" = "시작할 때";
 "Once per day" = "하루에 한 번";
@@ -163,11 +170,18 @@
 "Pause the Stats" = "Stats 일시정지";
 "Resume the Stats" = "Stats 재개";
 "Combined modules" = "전체 모듈";
+"App icon" = "앱 아이콘";
+"Mini bars" = "미니 막대";
+"Concentric rings" = "동심원 링";
+"Arc dial" = "호 모양 계기판";
+"Menu bar" = "메뉴 막대";
+"Alternate details on click" = "클릭 시 세부 정보 전환";
+"Hold Option or Shift, or both." = "Option 또는 Shift 키, 또는 두 키를 모두 길게 누르세요.";
 "Combined details" = "전체 세부 정보";
 "Spacing" = "간격";
-"Share anonymous telemetry" = "익명 사용정보 공유";
 "Choose file" = "파일 선택";
 "Stress tests" = "스트레스 테스트 진행하기";
+"Keep the menubar items position" = "메뉴바 항목 위치 유지"; // qwen3.8:27b
 
 // Dashboard
 "Serial number" = "일련 번호";
@@ -185,8 +199,12 @@
 // Update
 "The latest version of Stats installed" = "최신 버전의 Stats가 설치되어 있습니다";
 "Downloading..." = "다운로드 중...";
+"Installing..." = "설치 중..."; // qwen3.8:27b
+"Updating..." = "업데이트 중..."; // qwen3.8:27b
+"Stats will restart automatically" = "Stats가 자동으로 다시 시작됩니다"; // qwen3.8:27b
 "Current version: " = "현재 버전:  ";
 "Latest version: " = "최신 버전:    ";
+"Changelog" = "변경 사항"; // qwen3.8:27b
 
 // Widgets
 "Color" = "색상";
@@ -195,9 +213,9 @@
 "Frame" = "테두리";
 "Value" = "값";
 "Colorize" = "색상화";
+"Gradient fill" = "그라데이션 채우기";
 "Colorize value" = "값 색상화";
 "Additional information" = "추가 정보";
-"Reverse values order" = "값 순서 반전";
 "Base" = "단위";
 "Display mode" = "표기 방식";
 "One row" = "한 줄";
@@ -218,21 +236,23 @@
 "Battery details widget" = "배터리 세부 정보 위젯";
 "Show symbols" = "기호 표시";
 "Label widget" = "레이블 위젯";
-"Number of reads in the chart" = "도표 행 크기";
+"Number of reads in the chart" = "차트에 표시할 읽기 횟수";
 "Color of download" = "다운로드 색상";
 "Color of upload" = "업로드 색상";
 "Monospaced font" = "고정폭 서체";
 "Reverse order" = "역순"; // translategemma:4b
 "Chart history" = "차트 기록"; // translategemma:4b
-"Default color" = "기본값"; // translategemma:4b
-"Transparent when no activity" = "활동이 없을 때 투명하게 표시"; // translategemma:4b
-"Constant color" = "상수"; // translategemma:4b
+"Default color" = "기본"; // gemma4:31b
+"Transparent when no activity" = "활동이 없을 때 투명하게"; // gemma4:31b
+"Constant color" = "고정"; // gemma4:31b
+"Custom..." = "사용자 지정...";
+"Icon widget" = "아이콘 위젯";
+"Animate icon" = "아이콘 애니메이션 표시";
 
 // Module Kit
 "Open module settings" = "모듈 설정 열기";
-"Select widget" = "%0 위젯 선택";
-"Open widget settings" = "위젯 설정 열기";
 "Update interval" = "업데이트 주기";
+"Live" = "실시간";
 "Usage history" = "사용 기록";
 "Details" = "세부 사항";
 "Top processes" = "상위 프로세스";
@@ -248,11 +268,12 @@
 "Kill process" = "프로세스 강제 종료";
 "Keyboard shortcut" = "키보드 단축키";
 "Listening..." = "듣는 중...";
+"Open in browser" = "브라우저에서 열기"; // qwen3.8:27b
+"Open module" = "모듈 열기"; // qwen3.8:27b
 
 // Modules
 "Number of top processes" = "상위 프로세스 수";
 "Update interval for top processes" = "상위 프로세스의 업데이트 주기";
-"Notification level" = "알림 수준";
 "Chart color" = "도표 색상";
 "Main chart scaling" = "메인 차트 스케일";
 "Scale value" = "스케일 값";
@@ -261,8 +282,6 @@
 
 // CPU
 "CPU usage" = "CPU 사용량";
-"CPU temperature" = "CPU 온도";
-"CPU frequency" = "CPU 주파수";
 "System" = "시스템";
 "User" = "사용자";
 "Idle" = "대기";
@@ -276,20 +295,22 @@
 "5 minutes" = "5분";
 "15 minutes" = "15분";
 "CPU usage threshold" = "CPU 사용량 임계값";
-"CPU usage is" = "CPU 사용량 %0";
 "Efficiency cores" = "효율 코어";
 "Performance cores" = "성능 코어";
+"Super cores" = "슈퍼 코어"; // qwen3.8:27b
 "System color" = "시스템 색상";
 "User color" = "사용자 색상";
 "Idle color" = "대기 색상";
 "Cluster grouping" = "클러스터 묶기";
 "Efficiency cores color" = "효율 코어 색상";
 "Performance cores color" = "성능 코어 색상";
+"Super cores color" = "슈퍼 코어 색상"; // qwen3.8:27b
 "Total load" = "총 부하";
 "System load" = "시스템 부하";
 "User load" = "사용자 부하";
 "Efficiency cores load" = "효율 코어 부하";
 "Performance cores load" = "성능 코어 부하";
+"Super cores load" = "슈퍼 코어 부하"; // qwen3.8:27b
 "All cores" = "모든 코어";
 "Load per core" = "코어당 부하";
 "Efficiency core" = "효율 코어";
@@ -299,44 +320,35 @@
 // GPU
 "GPU to show" = "표시할 GPU";
 "Show GPU type" = "GPU 유형 표시";
-"GPU enabled" = "GPU 사용함";
-"GPU disabled" = "GPU 사용 안 함";
-"GPU temperature" = "GPU 온도";
 "GPU utilization" = "GPU 사용률";
-"Vendor" = "공급 업체";
 "Model" = "모델";
 "Status" = "상태";
-"Active" = "활성";
-"Non active" = "비활성";
-"Fan speed" = "팬 속도";
-"Core clock" = "코어 클럭";
-"Memory clock" = "메모리 클럭";
-"Utilization" = "사용률";
-"Render utilization" = "렌더 사용률";
-"Tiler utilization" = "타일 사용률";
 "GPU usage threshold" = "GPU 사용량 임계값";
 "GPU usage is" = "GPU 사용량 %0";
+"ANE utilization" = "ANE 사용률"; // qwen3.8:27b
+"Memory usage history" = "메모리 사용 기록";
 
 // RAM
 "Memory usage" = "메모리 사용량";
 "Memory pressure" = "메모리 부하";
-"Total" = "전체";
 "Used" = "사용";
 "App" = "앱";
-"Wired" = "연결됨";
+"Wired" = "와이어드";
 "Compressed" = "압축됨";
 "Free" = "여유";
 "Swap" = "스왑";
-"Split the value (App/Wired/Compressed)" = "값 분할 (앱/연결됨/압축됨)";
+"Split the value (App/Wired/Compressed)" = "값 분할 (앱/와이어드/압축됨)";
 "RAM utilization threshold" = "RAM 사용률 임계값";
 "RAM utilization is" = "RAM 사용률 %0";
 "App color" = "앱 색상";
-"Wired color" = "연결됨 색상";
+"Wired color" = "와이어드 색상";
 "Compressed color" = "압축됨 색상";
 "Free color" = "여유 색상";
 "Free memory (less than)" = "여유 메모리 (설정값 아래로 떨어졌을 때)";
 "Swap size" = "스왑 크기"; // translategemma:4b
 "Free RAM is" = "여유 메모리 %0";
+"Pressure" = "압력"; // qwen3.8:27b
+"Pressure level" = "압력 수준"; // qwen3.8:27b
 
 // Disk
 "Show removable disks" = "이동식 디스크 표시";
@@ -352,13 +364,32 @@
 "Disk usage" = "디스크 사용량";
 "Total read" = "총 읽기";
 "Total written" = "총 쓰기";
-"Write speed" = "쓰기 속도";
-"Read speed" = "읽기 속도";
+"File system" = "파일 시스템"; // gemma4:31b-it-qat
+"Connection type" = "연결 유형"; // gemma4:31b-it-qat
+"BSD name" = "BSD 이름"; // gemma4:31b-it-qat
+"Encrypted" = "암호화됨"; // gemma4:31b-it-qat
+"Writable" = "쓰기 가능"; // gemma4:31b-it-qat
 "Drives" = "드라이브"; // translategemma:4b
-"SMART data" = "SMART 데이터"; // translategemma:4b
+"Power cycles" = "전원 사이클 횟수"; // gemma4:31b
+"Power on hours" = "전원 켜짐 시간"; // gemma4:31b
+"Critical warning" = "심각한 경고"; // gemma4:31b-it-qat
+"Available spare" = "사용 가능한 여유분"; // gemma4:31b-it-qat
+"Unsafe shutdowns" = "비정상 종료"; // gemma4:31b-it-qat
+"Media errors" = "미디어 오류"; // gemma4:31b-it-qat
+"Threshold" = "임계값"; // gemma4:31b-it-qat
+"Spare below threshold" = "여유분 임계값 미만"; // gemma4:31b-it-qat
+"Temperature out of range" = "온도 범위 벗어남"; // gemma4:31b-it-qat
+"Reliability degraded" = "신뢰성 저하"; // gemma4:31b-it-qat
+"Read-only mode" = "읽기 전용 모드"; // gemma4:31b-it-qat
+"Backup failed" = "백업 실패"; // gemma4:31b-it-qat
+"All disks" = "모든 디스크"; // qwen3.8:27b
+"Disk details" = "디스크 세부 정보"; // qwen3.8:27b
+"Main color" = "주 색상"; // qwen3.8:27b
+"Read / Write history" = "읽기 / 쓰기 기록"; // qwen3.8:27b
+"mounted" = "마운트됨"; // qwen3.8:27b
+"removable" = "이동식"; // qwen3.8:27b
 
 // Sensors
-"Temperature unit" = "온도 단위";
 "Celsius" = "섭씨";
 "Fahrenheit" = "화씨";
 "Save the fan speed" = "팬 속도 저장";
@@ -370,6 +401,12 @@
 "Show unknown sensors" = "알 수 없는 센서 표시";
 "Install fan helper" = "팬 헬퍼 설치";
 "Uninstall fan helper" = "팬 헬퍼 제거";
+"Approve in System Settings ▸ Login Items" = "시스템 설정 ▸ 로그인 항목에서 승인"; // gemma4:31b
+"Fan helper needs your approval" = "팬 헬퍼 승인이 필요합니다"; // gemma4:31b
+"To control the fans, enable Stats in System Settings ▸ Login Items." = "팬을 제어하려면 시스템 설정 ▸ 로그인 항목에서 Stats를 활성화하세요."; // gemma4:31b
+"Open Login Items" = "로그인 항목 열기"; // gemma4:31b
+"Could not enable the fan helper" = "팬 헬퍼를 활성화할 수 없습니다"; // gemma4:31b
+"Open System Settings ▸ Login Items, make sure Stats is allowed in the background, then try again." = "시스템 설정 ▸ 로그인 항목을 열고, Stats가 백그라운드에서 허용되었는지 확인한 후 다시 시도하십시오."; // gemma4:31b
 "Fan value" = "팬 값";
 "Turn off fan" = "팬 끄기";
 "You are going to turn off the fan. This is not recommended action that can damage your mac, are you sure you want to do that?" = "팬을 끄려고 합니다. 팬을 끄는 행위는 Mac을 손상시킬 수 있으므로 권장하지 않습니다. 정말 팬을 끄겠습니까?";
@@ -380,18 +417,17 @@
 "Sensor to show" = "표시할 센서";
 
 // Network
+"Allow access to Wi-Fi details" = "Wi-Fi 상세 정보에 대한 액세스 허용";
+"Open Location Settings" = "위치 설정 열기";
 "Uploading" = "업로드";
 "Downloading" = "다운로드";
 "Public IP" = "공개 IP";
 "Local IP" = "로컬 IP";
 "Interface" = "인터페이스";
+"Up" = "활성화";
+"Down" = "비활성화";
 "Physical address" = "MAC 주소";
 "Refresh" = "새로고침";
-"Click to copy public IP address" = "공개 IP 주소를 복사하려면 클릭하세요";
-"Click to copy local IP address" = "로컬 IP 주소를 복사하려면 클릭하세요";
-"Click to copy wifi name" = "WIFI 이름을 복사하려면 클릭하세요";
-"Click to copy mac address" = "MAC 주소를 복사하려면 클릭하세요";
-"No connection" = "연결되지 않음";
 "Network interface" = "네트워크 인터페이스";
 "Total download" = "총 다운로드";
 "Total upload" = "총 업로드";
@@ -401,14 +437,14 @@
 "Reset data usage" = "데이터 사용량 재설정";
 "VPN mode" = "VPN 모드";
 "Standard" = "표준";
+"Wi-Fi standard" = "Wi-Fi 표준";
 "Security" = "보안";
 "Channel" = "채널";
-"Common scale" = "통일된 스케일 사용";
 "Autodetection" = "자동 감지";
 "Widget activation threshold" = "위젯 활성화 임계값";
 "Internet connection" = "인터넷 연결";
-"Active state color" = "활성 상태 색상";
-"Nonactive state color" = "비활성 상태 색상";
+"Online" = "온라인";
+"Offline" = "오프라인";
 "Connectivity host" = "연결성 확인 호스트";
 "Leave empty to disable the check" = "연결성 확인을 비활성화하려면 이 란을 비워 두세요";
 "Connectivity history" = "연결성 기록";
@@ -416,29 +452,33 @@
 "Every hour" = "매 시간마다";
 "Every 12 hours" = "12시간마다";
 "Every 24 hours" = "24시간마다";
-"Network activity" = "네트워크 활동";
 "Last reset" = "마지막 초기화 이후 %0 경과";
 "Latency" = "레이턴시";
-"Upload speed" = "업로드 속도";
-"Download speed" = "다운로드 속도";
+"Jitter" = "지터";
 "Address" = "주소"; // translategemma:4b
 "WiFi network" = "WiFi 네트워크";
-"Local IP changed" = "로컬 IP 주소가 변경되었습니다."; // translategemma:4b
-"Public IP changed" = "공개 IP 주소가 변경되었습니다."; // translategemma:4b
+"Local IP changed" = "로컬 IP가 변경되었습니다"; // gemma4:31b
+"Public IP changed" = "공인 IP가 변경되었습니다"; // gemma4:31b
 "Previous IP" = "이전 IP: %0"; // translategemma:4b
-"New IP" = "새 IP: %0"; // translategemma:4b
-"Internet connection lost" = "인터넷 연결이 끊김"; // translategemma:4b
-"Internet connection established" = "인터넷 연결 완료"; // translategemma:4b
+"New IP" = "새로운 IP: %0"; // gemma4:31b
+"Internet connection lost" = "인터넷 연결 끊김"; // gemma4:31b
+"Internet connection established" = "인터넷 연결이 설정되었습니다"; // gemma4:31b
 "Show country code instead of emoji" = "이모티콘 대신 국가 코드 표시하기";
+"DNS Server" = "DNS 서버"; // qwen3.8:27b
+"Noise" = "소음"; // qwen3.8:27b
+"Signal" = "신호"; // qwen3.8:27b
+"Speed" = "속도"; // qwen3.8:27b
+"Link speed" = "링크 속도";
+"Network interface changed" = "네트워크 인터페이스가 변경됨"; // qwen3.8:27b
+"WiFi network changed" = "WiFi 네트워크가 변경됨"; // qwen3.8:27b
+"This will be visible in the text widget" = "이것은 텍스트 위젯에 표시됩니다"; // qwen3.8:27b
 
 // Battery
-"Level" = "잔량";
 "Source" = "공급원";
 "AC Power" = "AC 전원";
 "Battery Power" = "배터리 전원";
 "Time" = "시간";
 "Health" = "상태";
-"Amperage" = "전류";
 "Voltage" = "전압";
 "Cycles" = "사이클";
 "Temperature" = "온도";
@@ -449,7 +489,6 @@
 "Time to charge" = "충전 시간";
 "Calculating" = "계산 중";
 "Fully charged" = "완전히 충전됨";
-"Not connected" = "연결되지 않음";
 "Low level notification" = "낮은 수준 알림";
 "High level notification" = "높은 수준 알림";
 "Low battery" = "낮은 배터리";
@@ -461,30 +500,33 @@
 "Time and percentage" = "시간 및 백분율";
 "Time format" = "시간 형식";
 "Hide additional information when full" = "완전 충전 시 추가 정보 숨기기";
-"Last charge" = "마지막 충전";
-"Capacity" = "용량";
-"current / maximum / designed" = "현재 / 최대 / 설계";
-"Low power mode" = "저전력 모드";
 "Percentage inside the icon" = "아이콘 속에 백분율";
-"Colorize battery" = "배터리 색상 표시";
-"Charging current" = "충전 전류"; // translategemma:4b
-"Charging Voltage" = "충전 전압"; // translategemma:4b
-"Charger state inside the battery" = "배터리 내부 충전 상태"; // translategemma:4b
+"Charger state inside the battery" = "배터리 내부의 충전 상태"; // gemma4:31b
+"Max capacity" = "최대 용량"; // gemma4:31b
+"Designed capacity" = "설계 용량"; // gemma4:31b
+"On hold" = "대기 중"; // gemma4:31b
+"On battery" = "배터리 사용 중"; // gemma4:31b
+"Plugged in" = "전원 연결됨"; // gemma4:31b
+"Charging" = "충전 중"; // gemma4:31b
+"Level" = "레벨"; // qwen3.8:27b
 
 // Bluetooth
-"Battery to show" = "표시할 배터리";
 "No Bluetooth devices are available" = "사용 가능한 블루투스 장치가 없습니다";
+"Bluetooth threshold" = "Bluetooth 임계값"; // qwen3.8:27b
 
 // Clock
+"Clocks" = "시계";
 "Time zone" = "시간대";
 "Local" = "현지 시각";
-"Calendar" = "달력"; // translategemma:4b
-"Show week numbers" = "주차 번호 표시"; // translategemma:4b
+"Calendar" = "캘린더"; // gemma4:31b
+"Show week numbers" = "주 번호 표시"; // gemma4:31b
 "Local time" = "현지 시간"; // translategemma:4b
-"Add new clock" = "새로운 시계 추가"; // translategemma:4b
-"Delete selected clock" = "선택된 시계 삭제"; // translategemma:4b
-"Help with datetime format" = "datetime 형식에 대한 도움"; // translategemma:4b
+"Add new clock" = "새 시계 추가"; // gemma4:31b
+"Delete selected clock" = "선택한 시계 삭제"; // gemma4:31b
+"Help with datetime format" = "날짜 및 시간 형식 도움말"; // gemma4:31b
 "Sync with NTP server" = "NTP 서버와 동기화"; // translategemma:4b
+"Previous month" = "지난달"; // gemma4:31b
+"Next month" = "다음 달"; // gemma4:31b
 
 // Colors
 "Based on utilization" = "사용률 기준";
@@ -512,9 +554,31 @@
 "Purple" = "보라";
 "Second purple" = "두 번째 보라";
 "Brown" = "갈색";
-"Second brown" = "두번 째 갈색";
+"Second brown" = "두 번째 갈색";
 "Cyan" = "시안";
 "Magenta" = "마젠타";
 "Pink" = "분홍";
 "Teal" = "암청색";
 "Indigo" = "남색";
+
+// System Stats
+"Authorization" = "인가"; // qwen3.8:27b
+"Identificator" = "식별자"; // qwen3.8:27b
+"Plan" = "플랜"; // qwen3.8:27b
+"Monitoring" = "모니터링"; // qwen3.8:27b
+"Modules" = "모듈";
+"Control" = "제어"; // qwen3.8:27b
+"Update" = "업데이트"; // qwen3.8:27b
+"Sign in" = "로그인"; // qwen3.8:27b
+"Sign out" = "로그아웃"; // qwen3.8:27b
+"Deregister" = "등록 해제"; // qwen3.8:27b
+"Hosts" = "호스트"; // qwen3.8:27b
+"Machines" = "머신"; // qwen3.8:27b
+"No hosts yet" = "아직 호스트가 없습니다"; // qwen3.8:27b
+"No machines yet" = "아직 머신이 없습니다"; // qwen3.8:27b
+"Get notified when a device goes offline or hits a threshold" = "장치가 오프라인 상태가 되거나 임계값에 도달하면 알림을 받습니다"; // qwen3.8:27b
+"It is not recommended to enable remote control unless you know what you are doing." = "무엇을 하는지 알지 못한다면 원격 제어를 활성화하지 않는 것이 좋습니다."; // qwen3.8:27b
+"Live CPU, RAM, disk and network metrics" = "실시간 CPU, RAM, 디스크 및 네트워크 지표"; // qwen3.8:27b
+"Login to System Stats to see your devices" = "System Stats에 로그인하여 기기를 확인하세요"; // qwen3.8:27b
+"Monitor HTTP, ICMP and custom endpoints" = "HTTP, ICMP 및 사용자 정의 엔드포인트 모니터링"; // qwen3.8:27b
+"Monitor and control your Macs from anywhere. Sign in to your System Stats account to see all your devices and hosts in one place." = "어디서나 Mac을 모니터링하고 제어하세요. System Stats 계정에 로그인하여 모든 기기와 호스트를 한 곳에서 확인하세요."; // qwen3.8:27b
