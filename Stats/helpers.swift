@@ -349,7 +349,10 @@ extension AppDelegate {
             self.menuBarItem?.button?.action = #selector(self.openSettings)
             self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
         } else {
-            StatusItemSlot.replace(&self.menuBarItem, with: nil)
+            if let item = self.menuBarItem {
+                NSStatusBar.system.removeStatusItem(item)
+            }
+            self.menuBarItem = nil
         }
     }
     

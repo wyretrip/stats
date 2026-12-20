@@ -244,24 +244,6 @@ internal enum WidgetListRescue {
     }
 }
 
-public enum StatusItemSlot {
-    /// Replaces `slot` with `new`, removing the prior item from the menu bar
-    /// first if one exists. The `removeFromBar` closure is injectable for
-    /// testing — production callers rely on the default which invokes
-    /// `NSStatusBar.system.removeStatusItem(_:)`. Must be called on the main
-    /// thread (AppKit requirement).
-    public static func replace(
-        _ slot: inout NSStatusItem?,
-        with new: NSStatusItem?,
-        removeFromBar: (NSStatusItem) -> Void = { NSStatusBar.system.removeStatusItem($0) }
-    ) {
-        if let old = slot {
-            removeFromBar(old)
-        }
-        slot = new
-    }
-}
-
 public class SWidget {
     public let type: widget_t
     public let defaultWidget: widget_t
@@ -535,12 +517,7 @@ public class MenuBar {
             if state && self.active {
                 guard self.menuBarItem == nil else { return }
                 restoreNSStatusItemPosition(id: self.moduleName)
-                // Release any prior item first so we don't orphan it as an
-                // empty slot in the menu bar (see StatusItemSlot).
-                StatusItemSlot.replace(
-                    &self.menuBarItem,
-                    with: NSStatusBar.system.statusItem(withLength: 0)
-                )
+                self.menuBarItem = NSStatusBar.system.statusItem(withLength: 0)
                 DispatchQueue.main.async(execute: {
                     self.menuBarItem?.autosaveName = self.moduleName
                 })
@@ -555,9 +532,10 @@ public class MenuBar {
                 self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
                 
                 self.recalculateWidth()
-            } else if self.menuBarItem != nil {
+            } else if let item = self.menuBarItem {
                 saveNSStatusItemPosition(id: self.moduleName)
-                StatusItemSlot.replace(&self.menuBarItem, with: nil)
+                NSStatusBar.system.removeStatusItem(item)
+                self.menuBarItem = nil
             }
         })
     }
