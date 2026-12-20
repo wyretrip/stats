@@ -19,8 +19,10 @@ public struct module_c {
     internal var widgetsConfig: NSDictionary = NSDictionary()
     internal var settingsConfig: NSDictionary = NSDictionary()
     internal var previewConfig: NSDictionary = NSDictionary()
+    internal var summaryConfig: NSDictionary = NSDictionary()
     
-    public var hasPreview: Bool { self.previewConfig["enabled"] as? Bool ?? false }
+    public var hasPreview: Bool { self.previewConfig["available"] as? Bool ?? false }
+    public var hasSummary: Bool { self.summaryConfig["menu_bar"] as? Bool ?? false }
     
     init(in path: String) {
         guard let dict: NSDictionary = NSDictionary(contentsOfFile: path) else {
@@ -81,6 +83,10 @@ public struct module_c {
         if let previewDict = dict["Preview"] as? NSDictionary {
             self.previewConfig = previewDict
         }
+        
+        if let summaryDict = dict["Summary"] as? NSDictionary {
+            self.summaryConfig = summaryDict
+        }
     }
 }
 
@@ -94,7 +100,7 @@ open class Module {
     public var window: Window? = nil
     public let portal: Portal_p?
     
-    public var name: String { config.name }
+    public var name: String { self.config.name }
     public var combinedPosition: Int {
         get { Store.shared.int(key: "\(self.name)_position", defaultValue: 0) }
         set { Store.shared.set(key: "\(self.name)_position", value: newValue) }
@@ -114,7 +120,7 @@ open class Module {
     
     public var popupKeyboardShortcut: [UInt16] { self.popupView?.keyboardShortcut ?? [] }
     
-    private var moduleType: ModuleType
+    public let moduleType: ModuleType
     
     private var settingsView: Settings_v? = nil
     private var popup: PopupWindow? = nil
@@ -124,6 +130,10 @@ open class Module {
     
     private let log: NextLog
     private var readers: [Reader_p] = []
+    private var popupVisible = false
+    private var settingsVisible = false
+    
+    public var summaryCallback: ((ModuleType, Double?) -> Void)? = nil
     
     private var pauseState: Bool {
         get { Store.shared.bool(key: "pause", defaultValue: false) }
@@ -165,11 +175,11 @@ open class Module {
             self.disable()
         }
         
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForMouseDownInSettings), name: .clickInSettings, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForModuleToggle), name: .toggleModule, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForPopupToggle), name: .togglePopup, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForToggleWidget), name: .toggleWidget, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForWindowOpen), name: .openWindow, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForMouseDownInSettings), name: .clickInSettings, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForModuleToggle), name: .toggleModule, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForPopupToggle), name: .togglePopup, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForToggleWidget), name: .toggleWidget, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForWindowOpen), name: .openWindow, object: nil)
         
         // swiftlint:disable empty_count
         if self.config.widgetsConfig.count != 0 {
@@ -178,30 +188,34 @@ open class Module {
         } else {
             debug("Module started without widget", log: self.log)
         }
-        
-        self.window = Window(
-            config: &self.config,
-            widgets: &self.menuBar.widgets,
-            modulePreview: self.previewView,
-            moduleSettings: self.settingsView,
-            popupSettings: self.popupView,
-            notificationsSettings: self.notificationsView
-        )
-        
-        self.popup = PopupWindow(title: self.config.name, module: self.moduleType, view: self.popupView, visibilityCallback: self.popupVisibilityCallback)
     }
     
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
     
+    // create the settings window when first opened
+    public func ensureSettingsWindow() -> Window? {
+        guard self.available else { return nil }
+        if let window = self.window { return window }
+        
+        self.window = Window(
+            config: self.config,
+            widgets: self.menuBar.widgets,
+            modulePreview: self.previewView,
+            moduleSettings: self.settingsView,
+            popupSettings: self.popupView,
+            notificationsSettings: self.notificationsView
+        )
+        self.window?.setState(self.enabled)
+        
+        return self.window
+    }
+    
     // load function which call when app start
     public func mount() {
         guard self.enabled else { return }
-        self.readers.forEach { (reader: Reader_p) in
-            reader.initStoreValues(title: self.config.name)
-            reader.start()
-        }
+        self.startReaders()
         self.menuBar.enable()
     }
     
@@ -232,10 +246,7 @@ open class Module {
         self.enabled = true
         Store.shared.set(key: "\(self.config.name)_state", value: true)
         self.userDefaults?.set(true, forKey: "\(self.config.name)_state")
-        self.readers.forEach { (reader: Reader_p) in
-            reader.initStoreValues(title: self.config.name)
-            reader.start()
-        }
+        self.startReaders()
         self.menuBar.enable()
         self.window?.setState(self.enabled)
         debug("Module enabled", log: self.log)
@@ -246,11 +257,16 @@ open class Module {
         guard self.available else { return }
         
         self.enabled = false
+        self.summaryCallback(nil)
         if !self.pauseState { // omit saving the disable state when toggle by pause, need for resume state restoration
             Store.shared.set(key: "\(self.config.name)_state", value: false)
             self.userDefaults?.set(false, forKey: "\(self.config.name)_state")
         }
-        self.readers.forEach{ $0.stop() }
+        self.readers.forEach {
+            $0.lock()
+            $0.stop()
+        }
+        self.popupVisible = false
         self.menuBar.disable()
         self.window?.setState(self.enabled)
         self.popup?.setIsVisible(false)
@@ -259,6 +275,15 @@ open class Module {
     
     public func setReaders(_ list: [Reader_p?]) {
         self.readers = list.filter({ $0 != nil }).map({ $0! as Reader_p })
+    }
+    
+    public func summaryCallback(_ value: Double?) {
+        guard self.config.hasSummary else { return }
+        
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.summaryCallback?(self.moduleType, value)
+        }
     }
     
     // determine if module is available (can be overrided in module)
@@ -272,7 +297,8 @@ open class Module {
             if let widget = widgetType.new(
                 module: self.config.name,
                 config: self.config.widgetsConfig,
-                defaultWidget: self.config.defaultWidget
+                defaultWidget: self.config.defaultWidget,
+                icon: self.config.icon
             ) {
                 self.menuBar.append(widget)
             }
@@ -281,46 +307,71 @@ open class Module {
     
     // call when popup appear/disappear
     private func popupVisibilityCallback(_ state: Bool) {
-        self.readers.filter{ $0.popup || $0.sleep }.forEach { (reader: Reader_p) in
-            if state {
-                reader.unlock()
-                reader.start()
-            } else {
-                reader.pause()
-                reader.lock()
-            }
-        }
+        self.popupVisible = state
+        self.updateReaderVisibility()
     }
     
     @objc private func listenForWindowOpen(_ notification: Notification) {
-        guard var state = notification.userInfo?["state"] as? Bool else { return }
-        
-        if state, let name = notification.userInfo?["module"] as? String, self.config.name != name {
-            state = false
-        }
-        
-        self.readers.filter{ $0.preview || $0.sleep }.forEach { (reader: Reader_p) in
-            if state {
+        guard let state = notification.userInfo?["state"] as? Bool else { return }
+        self.settingsVisible = state && (notification.userInfo?["module"] as? String == self.config.name)
+        self.updateReaderVisibility()
+    }
+    
+    private func readerHasVisibleConsumer(_ reader: Reader_p) -> Bool {
+        // Regular readers can enter sleep mode while either view is already open.
+        let shared = reader.sleep || (!reader.popup && !reader.preview)
+        return self.enabled && (
+            (self.popupVisible && (reader.popup || shared)) ||
+            (self.settingsVisible && (reader.preview || shared))
+        )
+    }
+    
+    private func startReaders() {
+        self.readers.forEach { reader in
+            reader.initStoreValues(title: self.config.name)
+            if self.readerHasVisibleConsumer(reader) {
                 reader.unlock()
+            } else {
+                reader.lock()
+            }
+            reader.start()
+        }
+    }
+    
+    private func updateReaderVisibility() {
+        self.readers.forEach { reader in
+            let visible = self.readerHasVisibleConsumer(reader)
+            if visible {
+                reader.unlock()
+            } else {
+                reader.lock()
+            }
+            guard reader.popup || reader.preview || reader.sleep else { return }
+            
+            if visible {
+                reader.initStoreValues(title: self.config.name)
                 reader.start()
             } else {
                 reader.pause()
-                reader.lock()
             }
         }
     }
     
     @objc private func listenForPopupToggle(_ notification: Notification) {
-        guard let popup = self.popup,
-              let name = notification.userInfo?["module"] as? String,
+        guard let name = notification.userInfo?["module"] as? String,
               let buttonOrigin = notification.userInfo?["origin"] as? CGPoint,
               let buttonCenter = notification.userInfo?["center"] as? CGFloat,
               self.config.name == name else {
             return
         }
         
-        let openedWindows = NSApplication.shared.windows.filter{ $0 is NSPanel }
-        openedWindows.forEach{ $0.setIsVisible(false) }
+        if self.popup?.isVisible != true, let view = self.popupView as? PopupWrapper {
+            view.prepareForDisplay()
+        }
+        if self.popup == nil {
+            self.popup = PopupWindow(title: self.config.name, module: self.moduleType, view: self.popupView, visibilityCallback: self.popupVisibilityCallback)
+        }
+        guard let popup = self.popup else { return }
         
         var reopen: Bool = false
         if let widget = notification.userInfo?["widget"] as? widget_t {
@@ -328,22 +379,24 @@ open class Module {
             popup.openedBy = widget
         }
         
-        if popup.occlusionState.rawValue == 8192 || reopen {
-            NSApplication.shared.activate(ignoringOtherApps: true)
-            
+        if !popup.occlusionState.contains(.visible) || reopen {
             popup.contentView?.invalidateIntrinsicContentSize()
             
             let windowCenter = popup.contentView!.intrinsicContentSize.width / 2
             var x = buttonOrigin.x - windowCenter + buttonCenter
             let y = buttonOrigin.y - popup.contentView!.intrinsicContentSize.height - 3
             
-            let maxWidth = NSScreen.screens.map{ $0.frame.width }.reduce(0, +)
-            if x + popup.contentView!.intrinsicContentSize.width > maxWidth {
-                x = maxWidth - popup.contentView!.intrinsicContentSize.width - 3
+            let buttonPoint = NSPoint(x: buttonOrigin.x + buttonCenter, y: buttonOrigin.y)
+            if let screen = NSScreen.screens.first(where: { $0.frame.contains(buttonPoint) }) ?? NSScreen.main {
+                if x + popup.contentView!.intrinsicContentSize.width > screen.frame.maxX {
+                    x = screen.frame.maxX - popup.contentView!.intrinsicContentSize.width - 3
+                }
+                if x < screen.frame.minX {
+                    x = screen.frame.minX + 3
+                }
             }
             
-            popup.setFrameOrigin(NSPoint(x: x, y: y))
-            popup.setIsVisible(true)
+            popup.show(at: NSPoint(x: x, y: y))
         } else {
             popup.locked = false
             popup.openedBy = nil
@@ -386,8 +439,7 @@ open class Module {
         guard let name = notification.userInfo?["module"] as? String, name == self.config.name else {
             return
         }
-        let isEmpty = self.menuBar.widgets.filter({ $0.isActive }).isEmpty
-        if !isEmpty && !self.enabled {
+        if !self.enabled && self.menuBar.widgets.contains(where: { $0.isActive }) {
             NotificationCenter.default.post(name: .toggleModule, object: nil, userInfo: ["module": self.config.name, "state": true])
         }
     }

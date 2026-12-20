@@ -55,7 +55,7 @@ public class BarChart: WidgetWrapper {
                 self.colors = self.colors.filter{ !unsupportedColors.contains($0.key) }
             }
             if let color = configuration["Color"] as? String {
-                if let defaultColor = self.colors.first(where: { "\($0.self)" == color }) {
+                if let defaultColor = self.colors.first(where: { $0.key == color }) {
                     self.colorState = defaultColor
                 }
             }
@@ -168,7 +168,7 @@ public class BarChart: WidgetWrapper {
         ), xRadius: 2, yRadius: 2)
         
         if self.boxState {
-            (isDarkMode ? NSColor.white : NSColor.black).set()
+            (self.isDarkMode ? NSColor.white : NSColor.black).set()
             box.stroke()
             box.fill()
         }
@@ -194,9 +194,9 @@ public class BarChart: WidgetWrapper {
                     case .pressure: pressureLevel.pressureColor().set()
                     case .monochrome:
                         if self.boxState {
-                            (isDarkMode ? NSColor.black : NSColor.white).set()
+                            (self.isDarkMode ? NSColor.black : NSColor.white).set()
                         } else {
-                            (isDarkMode ? NSColor.white : NSColor.black).set()
+                            (self.isDarkMode ? NSColor.white : NSColor.black).set()
                         }
                     default: (self.colorState.additional as? NSColor ?? .controlAccentColor).set()
                     }
@@ -214,7 +214,7 @@ public class BarChart: WidgetWrapper {
         }
         
         if self.boxState || self.frameState {
-            (isDarkMode ? NSColor.white : NSColor.black).set()
+            (self.isDarkMode ? NSColor.white : NSColor.black).set()
             box.lineWidth = lineWidth
             box.stroke()
         }
@@ -223,33 +223,42 @@ public class BarChart: WidgetWrapper {
     }
     
     public func setValue(_ newValue: [[ColorValue]]) {
-        DispatchQueue.main.async(execute: {
+        let updated = self.queue.sync { () -> Bool in
             let tolerance: CGFloat = 0.01
             let isDifferent = self._value.count != newValue.count || zip(self._value, newValue).contains { row1, row2 in
                 row1.count != row2.count || zip(row1, row2).contains { val1, val2 in
                     abs(val1.value - val2.value) > tolerance || val1.color != val2.color
                 }
             }
-            guard isDifferent else { return }
+            guard isDifferent else { return false }
             self._value = newValue
+            return true
+        }
+        if updated {
             self.redraw()
-        })
+        }
     }
     
     public func setPressure(_ newPressureLevel: RAMPressure) {
-        DispatchQueue.main.async(execute: {
-            guard self._pressureLevel != newPressureLevel else { return }
+        let updated = self.queue.sync { () -> Bool in
+            guard self._pressureLevel != newPressureLevel else { return false }
             self._pressureLevel = newPressureLevel
+            return true
+        }
+        if updated {
             self.redraw()
-        })
+        }
     }
     
     public func setColorZones(_ newColorZones: colorZones) {
-        DispatchQueue.main.async(execute: {
-            guard self._colorZones != newColorZones else { return }
+        let updated = self.queue.sync { () -> Bool in
+            guard self._colorZones != newColorZones else { return false }
             self._colorZones = newColorZones
+            return true
+        }
+        if updated {
             self.redraw()
-        })
+        }
     }
     
     // MARK: - Settings
@@ -257,23 +266,23 @@ public class BarChart: WidgetWrapper {
     public override func settings() -> NSView {
         let view = SettingsContainerView()
         
-        let box = switchView(
+        let box = self.switchView(
             action: #selector(self.toggleBox),
             state: self.boxState
         )
         self.boxSettingsView = box
-        let frame = switchView(
+        let frame = self.switchView(
             action: #selector(self.toggleFrame),
             state: self.frameState
         )
         self.frameSettingsView = frame
         
         view.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Label"), component: switchView(
+            PreferencesRow(localizedString("Label"), component: self.switchView(
                 action: #selector(self.toggleLabel),
                 state: self.labelState
             )),
-            PreferencesRow(localizedString("Color"), component: selectView(
+            PreferencesRow(localizedString("Color"), component: self.colorSelectView(
                 action: #selector(self.toggleColor),
                 items: self.colors,
                 selected: self.colorState.key
@@ -319,11 +328,8 @@ public class BarChart: WidgetWrapper {
     
     @objc private func toggleColor(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String else { return }
-        if let newColor = self.colors.first(where: { $0.key == key }) {
-            self.colorState = newColor
-        }
-        
-        Store.shared.set(key: "\(self.title)_\(self.type.rawValue)_color", value: key)
+        self.colorState = SColor.fromString(key, defaultValue: self.colorState)
+        Store.shared.set(key: "\(self.title)_\(self.type.rawValue)_color", value: self.colorState.key)
         self.redraw()
     }
 }

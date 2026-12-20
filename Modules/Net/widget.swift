@@ -50,7 +50,7 @@ public struct Provider: TimelineProvider {
     public func getTimeline(in context: Context, completion: @escaping (Timeline<Network_entry>) -> Void) {
         self.userDefaults?.set(Date().timeIntervalSince1970, forKey: Network_entry.kind)
         var entry = Network_entry()
-        if let raw = userDefaults?.data(forKey: "Network@UsageReader"), let load = try? JSONDecoder().decode(Network_Usage.self, from: raw) {
+        if let raw = self.userDefaults?.data(forKey: "Network@UsageReader"), let load = try? JSONDecoder().decode(Network_Usage.self, from: raw) {
             entry.value = load
         }
         let entries: [Network_entry] = [entry]
@@ -60,8 +60,12 @@ public struct Provider: TimelineProvider {
 
 @available(macOS 14.0, *)
 public struct NetworkWidget: Widget {
-    private var downloadColor: Color = Color(nsColor: NSColor.systemBlue)
-    private var uploadColor: Color = Color(nsColor: NSColor.systemRed)
+    private var base: DataSizeBase {
+        DataSizeBase(rawValue: Store.shared.string(key: "\(ModuleType.network.stringValue)_base", defaultValue: DataSizeBase.byte.rawValue)) ?? .byte
+    }
+    private var speedUnit: String {
+        networkSpeedUnit(from: Store.shared.string(key: "\(ModuleType.network.stringValue)_speedUnit", defaultValue: NetworkSpeedUnitAuto)).key
+    }
     
     public init() {}
     
@@ -73,15 +77,15 @@ public struct NetworkWidget: Widget {
                         HStack {
                             VStack {
                                 VStack(spacing: 0) {
-                                    Text(Units(bytes: value.bandwidth.download).getReadableTuple().0).font(.system(size: 24, weight: .regular))
-                                    Text(Units(bytes: value.bandwidth.download).getReadableTuple().1).font(.system(size: 10, weight: .regular))
+                                    Text(Units(bytes: value.bandwidth.download).getReadableTuple(base: self.base, unit: self.speedUnit).0).font(.system(size: 24, weight: .regular))
+                                    Text(Units(bytes: value.bandwidth.download).getReadableTuple(base: self.base, unit: self.speedUnit).1).font(.system(size: 10, weight: .regular))
                                 }
                                 Text("Download").font(.system(size: 12, weight: .regular)).foregroundColor(.gray)
                             }.frame(maxWidth: .infinity)
                             VStack {
                                 VStack(spacing: 0) {
-                                    Text(Units(bytes: value.bandwidth.upload).getReadableTuple().0).font(.system(size: 24, weight: .regular))
-                                    Text(Units(bytes: value.bandwidth.upload).getReadableTuple().1).font(.system(size: 10, weight: .regular))
+                                    Text(Units(bytes: value.bandwidth.upload).getReadableTuple(base: self.base, unit: self.speedUnit).0).font(.system(size: 24, weight: .regular))
+                                    Text(Units(bytes: value.bandwidth.upload).getReadableTuple(base: self.base, unit: self.speedUnit).1).font(.system(size: 10, weight: .regular))
                                 }
                                 Text("Upload").font(.system(size: 12, weight: .regular)).foregroundColor(.gray)
                             }.frame(maxWidth: .infinity)
@@ -91,13 +95,14 @@ public struct NetworkWidget: Widget {
                             HStack {
                                 Text("Status").font(.system(size: 12, weight: .regular)).foregroundColor(.secondary)
                                 Spacer()
-                                Text(value.status ? "UP" : "DOWN")
+                                Text(localizedString(value.status ? "Online" : "Offline"))
+                                    .font(.system(size: 11, weight: .semibold))
                             }
                             if let interface = value.interface {
                                 HStack {
                                     Text("Interface").font(.system(size: 12, weight: .regular)).foregroundColor(.secondary)
                                     Spacer()
-                                    Text(value.wifiDetails.ssid ?? interface.displayName)
+                                    Text(value.connectionType == .wifi ? (value.wifiDetails.ssid ?? interface.displayName) : interface.displayName)
                                 }
                             }
                             HStack {

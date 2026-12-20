@@ -12,7 +12,6 @@
 import Cocoa
 import Kit
 import SystemConfiguration
-import WidgetKit
 
 public enum Network_t: String, Codable {
     case wifi
@@ -54,12 +53,16 @@ public struct Network_wifi: Codable {
     mutating func reset() {
         self.countryCode = nil
         self.ssid = nil
+        self.bssid = nil
         self.RSSI = nil
         self.noise = nil
         self.standard = nil
         self.mode = nil
         self.security = nil
         self.channel = nil
+        self.channelBand = nil
+        self.channelWidth = nil
+        self.channelNumber = nil
     }
 }
 
@@ -68,9 +71,14 @@ public struct Bandwidth: Codable {
     var download: Int64 = 0
 }
 
-public struct Network_Usage: Codable, RemoteType {
+enum WiFiLocationAuthorization: String, Codable {
+    case notDetermined, denied, authorized
+}
+
+public struct Network_Usage: Codable, RemoteType, HistoryValues {
     var bandwidth: Bandwidth = Bandwidth()
     var total: Bandwidth = Bandwidth()
+    var lastReset: Date? = Date()
     
     var laddr: Network_addr = Network_addr() // local ip
     var raddr: Network_addr = Network_addr() // remote ip
@@ -82,6 +90,11 @@ public struct Network_Usage: Codable, RemoteType {
     var status: Bool = false
     
     var wifiDetails: Network_wifi = Network_wifi()
+    var wifiLocationAuthorization: WiFiLocationAuthorization?
+    
+    public var historyValues: [String: Double] {
+        ["upload": Double(self.bandwidth.upload), "download": Double(self.bandwidth.download)]
+    }
     
     mutating func reset() {
         self.bandwidth = Bandwidth()
@@ -97,10 +110,10 @@ public struct Network_Usage: Codable, RemoteType {
         self.wifiDetails.reset()
     }
     
-    public func remote() -> Data? {
+    public func remote() -> String? {
         let addr = "\(self.laddr.v4 ?? ""),\(self.laddr.v6 ?? ""),\(self.raddr.v4 ?? ""),\(self.raddr.v6 ?? "")"
         let string = "1,\(self.interface?.BSDName ?? ""),1,\(self.bandwidth.download),\(self.bandwidth.upload),\(addr)$"
-        return string.data(using: .utf8)
+        return string
     }
 }
 
@@ -117,12 +130,7 @@ public struct Network_Process: Codable, Process_p {
     public var download: Int
     public var upload: Int
     public var icon: NSImage {
-        get {
-            if let app = NSRunningApplication(processIdentifier: pid_t(self.pid)), let icon = app.icon {
-                return icon
-            }
-            return Constants.defaultProcessIcon
-        }
+        get { ProcessIconCache.shared.icon(for: self.pid) }
     }
     
     public init(pid: Int = 0, name: String = "", time: Date = Date(), download: Int = 0, upload: Int = 0) {
@@ -139,13 +147,13 @@ public class Network: Module {
     private let settingsView: Settings
     private let portalView: Portal
     private let notificationsView: Notifications
+    private let previewView: Preview
     
     private var usageReader: UsageReader? = nil
     private var processReader: ProcessReader? = nil
     private var connectivityReader: ConnectivityReader? = nil
     
     private let ipUpdater = NSBackgroundActivityScheduler(identifier: "eu.exelban.Stats.Network.IP")
-    private let usageReseter = NSBackgroundActivityScheduler(identifier: "eu.exelban.Stats.Network.Usage")
     
     private var widgetActivationThresholdState: Bool {
         Store.shared.bool(key: "\(self.config.name)_widgetActivationThresholdState", defaultValue: false)
@@ -170,34 +178,44 @@ public class Network: Module {
     public init() {
         self.settingsView = Settings(.network)
         self.popupView = Popup(.network)
-        self.portalView = Portal(.network)
+        self.portalView = Portal(.network, height: 90)
         self.notificationsView = Notifications(.network)
+        self.previewView = Preview(.network)
         
         super.init(
             moduleType: .network,
             popup: self.popupView,
             settings: self.settingsView,
             portal: self.portalView,
-            notifications: self.notificationsView
+            notifications: self.notificationsView,
+            preview: self.previewView
         )
         guard self.available else { return }
         
-        self.usageReader = UsageReader(.network) { [weak self] value in
-            self?.usageCallback(value)
+        self.usageReader = UsageReader(.network, history: true) { [weak self] value in
+            guard let self, var value else { return }
+            // The reader replays its saved snapshot during initialization.
+            if self.usageReader == nil { value.bandwidth = Bandwidth() }
+            self.usageCallback(value)
+        }
+        self.popupView.locationPermissionAction = { [weak self] in
+            self?.usageReader?.requestWiFiLocationAuthorization()
         }
         self.processReader = ProcessReader(.network) { [weak self] value in
-            if let list = value {
-                self?.popupView.processCallback(list)
-            }
+            guard let self, self.processReader != nil, let list = value else { return }
+            self.popupView.processCallback(list)
+            self.previewView.processCallback(list)
         }
         self.connectivityReader = ConnectivityReader(.network) { [weak self] value in
             self?.connectivityCallback(value)
         }
         
-        self.settingsView.callbackWhenUpdateNumberOfProcesses = {
+        self.settingsView.callbackWhenUpdateNumberOfProcesses = { [weak self] in
+            guard let self else { return }
             self.popupView.numberOfProcessesUpdated()
-            DispatchQueue.global(qos: .background).async {
-                self.processReader?.read()
+            self.previewView.numberOfProcessesUpdated()
+            DispatchQueue.global(qos: .background).async { [weak self] in
+                self?.processReader?.read()
             }
         }
         
@@ -209,6 +227,7 @@ public class Network: Module {
             self?.setUsageReset()
         }
         self.settingsView.connectivityHostCallback = { [weak self] isDisabled in
+            self?.connectivityReader?.closeConn()
             if isDisabled {
                 self?.popupView.resetConnectivityView()
                 self?.connectivityCallback(Network_Connectivity(status: false))
@@ -243,6 +262,7 @@ public class Network: Module {
         self.popupView.usageCallback(value)
         self.portalView.usageCallback(value)
         self.notificationsView.usageCallback(value)
+        self.previewView.usageCallback(value)
         
         var upload: Int64 = value.bandwidth.upload
         var download: Int64 = value.bandwidth.download
@@ -303,7 +323,7 @@ public class Network: Module {
                         default: return
                         }
                     case "$status":
-                        replacement = localizedString(value.status ? "UP" : "DOWN")
+                        replacement = localizedString(value.status ? "Online" : "Offline")
                     case "$upload":
                         switch pair.value {
                         case "total": replacement = Units(bytes: value.total.upload).getReadableMemory()
@@ -319,7 +339,7 @@ public class Network: Module {
                     case "$icmp":
                         guard let connectivity = self.connectivityReader?.value else { return }
                         switch pair.value {
-                        case "status": replacement = localizedString(connectivity.status ? "UP" : "DOWN")
+                        case "status": replacement = localizedString(connectivity.status ? "Online" : "Offline")
                         case "latency": replacement = "\(Int(connectivity.latency)) ms"
                         default: return
                         }
@@ -337,10 +357,7 @@ public class Network: Module {
         }
         
         if self.systemWidgetsUpdatesState {
-            if isWidgetActive(self.userDefaults, [Network_entry.kind]), let blobData = try? JSONEncoder().encode(raw) {
-                self.userDefaults?.set(blobData, forKey: "Network@UsageReader")
-            }
-            WidgetCenter.shared.reloadTimelines(ofKind: Network_entry.kind)
+            SystemWidgetUpdates.shared.update(raw, key: "Network@UsageReader", kinds: [Network_entry.kind], defaults: self.userDefaults)
         }
     }
     
@@ -349,6 +366,7 @@ public class Network: Module {
         
         self.popupView.connectivityCallback(value)
         self.notificationsView.connectivityCallback(value)
+        self.previewView.connectivityCallback(value)
         
         self.menuBar.widgets.filter{ $0.isActive }.forEach { (w: SWidget) in
             switch w.item {
@@ -383,26 +401,8 @@ public class Network: Module {
     }
     
     private func setUsageReset() {
-        self.usageReseter.invalidate()
-        
-        switch AppUpdateInterval(rawValue: Store.shared.string(key: "\(self.config.name)_usageReset", defaultValue: AppUpdateInterval.never.rawValue)) {
-        case .oncePerDay: self.usageReseter.interval = 60 * 60 * 24
-        case .oncePerWeek: self.usageReseter.interval = 60 * 60 * 24 * 7
-        case .oncePerMonth: self.usageReseter.interval = 60 * 60 * 24 * 30
-        case .atStart: NotificationCenter.default.post(name: .resetTotalNetworkUsage, object: nil, userInfo: nil)
-        case .never: return
-        default: return
-        }
-        
-        self.usageReseter.repeats = true
-        self.usageReseter.schedule { (completion: @escaping NSBackgroundActivityScheduler.CompletionHandler) in
-            guard self.enabled && self.isAvailable() else {
-                return
-            }
-            
-            debug("going to reset the usage...")
+        if AppUpdateInterval(rawValue: Store.shared.string(key: "\(self.config.name)_usageReset", defaultValue: AppUpdateInterval.never.rawValue)) == .atStart {
             NotificationCenter.default.post(name: .resetTotalNetworkUsage, object: nil, userInfo: nil)
-            completion(NSBackgroundActivityScheduler.Result.finished)
         }
     }
 }

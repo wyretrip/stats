@@ -15,15 +15,14 @@ public struct DoubleValue {
     public var ts: Date = Date()
     public let value: Double
     
-    public init(_ value: Double = 0) {
+    public init(_ value: Double = 0, at date: Date = Date()) {
         self.value = value
+        self.ts = date
     }
-}
-extension [DoubleValue] {
-    public func max() -> Double? { self.max(by: { $0.value < $1.value })?.value }
 }
 
 public struct ColorValue: Equatable {
+    public var ts: Date = Date()
     public let value: Double
     public var color: NSColor?
     
@@ -95,6 +94,29 @@ public let SpeedBase: [KeyValue_t] = [
     KeyValue_t(key: "bit", value: "Bit", additional: DataSizeBase.bit),
     KeyValue_t(key: "byte", value: "Byte", additional: DataSizeBase.byte)
 ]
+
+public let NetworkSpeedUnitAuto = "auto"
+public let NetworkSpeedUnits: [KeyValue_t] = [
+    KeyValue_t(key: NetworkSpeedUnitAuto, value: "Auto"),
+    KeyValue_t(key: SizeUnit.KB.key, value: "KB/Kb"),
+    KeyValue_t(key: SizeUnit.MB.key, value: "MB/Mb"),
+    KeyValue_t(key: SizeUnit.GB.key, value: "GB/Gb"),
+    KeyValue_t(key: SizeUnit.TB.key, value: "TB/Tb")
+]
+
+public func networkSpeedUnit(from key: String) -> KeyValue_t {
+    NetworkSpeedUnits.first(where: { $0.key.lowercased() == key.lowercased() }) ?? NetworkSpeedUnits[0]
+}
+
+public func networkSpeedSizeUnit(from key: String) -> SizeUnit? {
+    let unit = networkSpeedUnit(from: key)
+    return unit.key == NetworkSpeedUnitAuto ? nil : SizeUnit.fromString(unit.key)
+}
+
+public func networkSpeedPrefix(from key: String) -> String? {
+    let unit = networkSpeedUnit(from: key)
+    return unit.key == NetworkSpeedUnitAuto ? nil : String(unit.key.prefix(1))
+}
 
 internal enum StackMode: String {
     case auto = "automatic"
@@ -183,53 +205,59 @@ public struct SColor: KeyValue_p, Equatable {
     public let value: String
     public var additional: Any?
     
+    private static let customPrefix = "custom:"
+    
     public static func == (lhs: SColor, rhs: SColor) -> Bool {
         return lhs.key == rhs.key
+    }
+    
+    public static func custom(_ color: NSColor) -> SColor {
+        return SColor(key: "\(customPrefix)\(color.hexString)", value: "Custom...", additional: color)
+    }
+    
+    public var isCustom: Bool {
+        return self.key.hasPrefix(SColor.customPrefix)
     }
 }
 
 extension SColor: CaseIterable {
-    public static var utilization: SColor { return SColor(key: "utilization", value: "Based on utilization", additional: NSColor.black) }
-    public static var pressure: SColor { return SColor(key: "pressure", value: "Based on pressure", additional: NSColor.black) }
-    public static var cluster: SColor { return SColor(key: "cluster", value: "Based on cluster", additional: NSColor.controlAccentColor) }
+    public static var utilization: SColor { SColor(key: "utilization", value: "Based on utilization", additional: NSColor.black) }
+    public static var pressure: SColor { SColor(key: "pressure", value: "Based on pressure", additional: NSColor.black) }
+    public static var cluster: SColor { SColor(key: "cluster", value: "Based on cluster", additional: NSColor.controlAccentColor) }
     
-    public static var separator1: SColor { return SColor(key: "separator_1", value: "separator_1", additional: NSColor.black) }
+    public static var separator1: SColor { SColor(key: "separator_1", value: "separator_1", additional: NSColor.black) }
     
-    public static var systemAccent: SColor { return SColor(key: "system", value: "System accent", additional: NSColor.controlAccentColor) }
-    public static var monochrome: SColor { return SColor(key: "monochrome", value: "Monochrome accent", additional: NSColor.textColor) }
+    public static var systemAccent: SColor { SColor(key: "system", value: "System accent", additional: NSColor.controlAccentColor) }
+    public static var monochrome: SColor { SColor(key: "monochrome", value: "Monochrome accent", additional: NSColor.textColor) }
     
-    public static var separator2: SColor { return SColor(key: "separator_2", value: "separator_2", additional: NSColor.black) }
+    public static var separator2: SColor { SColor(key: "separator_2", value: "separator_2", additional: NSColor.black) }
     
-    public static var clear: SColor { return SColor(key: "clear", value: "Clear", additional: NSColor.clear) }
-    public static var white: SColor { return SColor(key: "white", value: "White", additional: NSColor.white) }
-    public static var black: SColor { return SColor(key: "black", value: "Black", additional: NSColor.black) }
-    public static var gray: SColor { return SColor(key: "gray", value: "Gray", additional: NSColor.gray) }
-    public static var secondGray: SColor { return SColor(key: "secondGray", value: "Second gray", additional: NSColor.systemGray) }
-    public static var darkGray: SColor { return SColor(key: "darkGray", value: "Dark gray", additional: NSColor.darkGray) }
-    public static var lightGray: SColor { return SColor(key: "lightGray", value: "Light gray", additional: NSColor.lightGray) }
-    public static var red: SColor { return SColor(key: "red", value: "Red", additional: NSColor.red) }
-    public static var secondRed: SColor { return SColor(key: "secondRed", value: "Second red", additional: NSColor.systemRed) }
-    public static var green: SColor { return SColor(key: "green", value: "Green", additional: NSColor.green) }
-    public static var secondGreen: SColor { return SColor(key: "secondGreen", value: "Second green", additional: NSColor.systemGreen) }
-    public static var blue: SColor { return SColor(key: "blue", value: "Blue", additional: NSColor.blue) }
-    public static var secondBlue: SColor { return SColor(key: "secondBlue", value: "Second blue", additional: NSColor.systemBlue) }
-    public static var yellow: SColor { return SColor(key: "yellow", value: "Yellow", additional: NSColor.yellow) }
-    public static var secondYellow: SColor { return SColor(key: "secondYellow", value: "Second yellow", additional: NSColor.systemYellow) }
-    public static var orange: SColor { return SColor(key: "orange", value: "Orange", additional: NSColor.orange) }
-    public static var secondOrange: SColor { return SColor(key: "secondOrange", value: "Second orange", additional: NSColor.systemOrange) }
-    public static var purple: SColor { return SColor(key: "purple", value: "Purple", additional: NSColor.purple) }
-    public static var secondPurple: SColor { return SColor(key: "secondPurple", value: "Second purple", additional: NSColor.systemPurple) }
-    public static var brown: SColor { return SColor(key: "brown", value: "Brown", additional: NSColor.brown) }
-    public static var secondBrown: SColor { return SColor(key: "secondBrown", value: "Second brown", additional: NSColor.systemBrown) }
-    public static var cyan: SColor { return SColor(key: "cyan", value: "Cyan", additional: NSColor.cyan) }
-    public static var magenta: SColor { return SColor(key: "magenta", value: "Magenta", additional: NSColor.magenta) }
-    public static var pink: SColor { return SColor(key: "pink", value: "Pink", additional: NSColor.systemPink) }
-    public static var teal: SColor { return SColor(key: "teal", value: "Teal", additional: NSColor.systemTeal) }
-    public static var indigo: SColor { if #available(OSX 10.15, *) {
-        return SColor(key: "indigo", value: "Indigo", additional: NSColor.systemIndigo)
-    } else {
-        return SColor(key: "indigo", value: "Indigo", additional: NSColor(red: 75, green: 0, blue: 130, alpha: 1))
-    } }
+    public static var clear: SColor { SColor(key: "clear", value: "Clear", additional: NSColor.clear) }
+    public static var white: SColor { SColor(key: "white", value: "White", additional: NSColor.white) }
+    public static var black: SColor { SColor(key: "black", value: "Black", additional: NSColor.black) }
+    public static var gray: SColor { SColor(key: "gray", value: "Gray", additional: NSColor.gray) }
+    public static var secondGray: SColor { SColor(key: "secondGray", value: "Second gray", additional: NSColor.systemGray) }
+    public static var darkGray: SColor { SColor(key: "darkGray", value: "Dark gray", additional: NSColor.darkGray) }
+    public static var lightGray: SColor { SColor(key: "lightGray", value: "Light gray", additional: NSColor.lightGray) }
+    public static var red: SColor { SColor(key: "red", value: "Red", additional: NSColor.red) }
+    public static var secondRed: SColor { SColor(key: "secondRed", value: "Second red", additional: NSColor.systemRed) }
+    public static var green: SColor { SColor(key: "green", value: "Green", additional: NSColor.green) }
+    public static var secondGreen: SColor { SColor(key: "secondGreen", value: "Second green", additional: NSColor.systemGreen) }
+    public static var blue: SColor { SColor(key: "blue", value: "Blue", additional: NSColor.blue) }
+    public static var secondBlue: SColor { SColor(key: "secondBlue", value: "Second blue", additional: NSColor.systemBlue) }
+    public static var yellow: SColor { SColor(key: "yellow", value: "Yellow", additional: NSColor.yellow) }
+    public static var secondYellow: SColor { SColor(key: "secondYellow", value: "Second yellow", additional: NSColor.systemYellow) }
+    public static var orange: SColor { SColor(key: "orange", value: "Orange", additional: NSColor.orange) }
+    public static var secondOrange: SColor { SColor(key: "secondOrange", value: "Second orange", additional: NSColor.systemOrange) }
+    public static var purple: SColor { SColor(key: "purple", value: "Purple", additional: NSColor.purple) }
+    public static var secondPurple: SColor { SColor(key: "secondPurple", value: "Second purple", additional: NSColor.systemPurple) }
+    public static var brown: SColor { SColor(key: "brown", value: "Brown", additional: NSColor.brown) }
+    public static var secondBrown: SColor { SColor(key: "secondBrown", value: "Second brown", additional: NSColor.systemBrown) }
+    public static var cyan: SColor { SColor(key: "cyan", value: "Cyan", additional: NSColor.cyan) }
+    public static var magenta: SColor { SColor(key: "magenta", value: "Magenta", additional: NSColor.magenta) }
+    public static var pink: SColor { SColor(key: "pink", value: "Pink", additional: NSColor.systemPink) }
+    public static var teal: SColor { SColor(key: "teal", value: "Teal", additional: NSColor.systemTeal) }
+    public static var indigo: SColor { SColor(key: "indigo", value: "Indigo", additional: NSColor.systemIndigo) }
     
     public static var allCases: [SColor] {
         return [.utilization, .pressure, .cluster, separator1,
@@ -250,13 +278,19 @@ extension SColor: CaseIterable {
     }
     
     public static func fromString(_ key: String, defaultValue: SColor = .systemAccent) -> SColor {
-        return SColor.allCases.first{ $0.key == key } ?? defaultValue
+        if let color = SColor.allCases.first(where: { $0.key == key }) {
+            return color
+        }
+        if key.hasPrefix(customPrefix), let color = NSColor(hex: String(key.dropFirst(customPrefix.count))) {
+            return SColor.custom(color)
+        }
+        return defaultValue
     }
 }
 
 internal class MonochromeColor {
-    static internal let red: NSColor = NSColor(red: (145), green: (145), blue: (145), alpha: 1)
-    static internal let blue: NSColor = NSColor(red: (113), green: (113), blue: (113), alpha: 1)
+    static internal let red: NSColor = NSColor(red: 145/255, green: 145/255, blue: 145/255, alpha: 1)
+    static internal let blue: NSColor = NSColor(red: 113/255, green: 113/255, blue: 113/255, alpha: 1)
 }
 
 public typealias colorZones = (orange: Double, red: Double)
@@ -265,6 +299,7 @@ public extension Notification.Name {
     static let toggleSettings = Notification.Name("toggleSettings")
     static let toggleModule = Notification.Name("toggleModule")
     static let togglePopup = Notification.Name("togglePopup")
+    static let popupVisibilityChanged = Notification.Name("popupVisibilityChanged")
     static let toggleWidget = Notification.Name("toggleWidget")
     static let togglePreview = Notification.Name("togglePreview")
     static let openModuleSettings = Notification.Name("openModuleSettings")
@@ -282,6 +317,8 @@ public extension Notification.Name {
     static let combinedModulesPopup = Notification.Name("combinedModulesPopup")
     static let remoteLoginSuccess = Notification.Name("remoteLoginSuccess")
     static let remoteState = Notification.Name("remoteState")
+    static let remoteAuthenticated = Notification.Name("remoteAuthenticated")
+    static let remoteUpdate = Notification.Name("remoteUpdate")
     static let openWindow = Notification.Name("openWindow")
 }
 
@@ -360,6 +397,14 @@ public var LineChartHistory: [KeyValue_p] = [
     KeyValue_t(key: "600", value: "10 minutes")
 ]
 
+internal let PreviewRanges: [KeyValue_t] = [
+    KeyValue_t(key: "0", value: "Live"),
+    KeyValue_t(key: "1", value: "1h"),
+    KeyValue_t(key: "6", value: "6h"),
+    KeyValue_t(key: "12", value: "12h"),
+    KeyValue_t(key: "24", value: "24h")
+]
+
 public struct SizeUnit: KeyValue_p, Equatable {
     public let key: String
     public let value: String
@@ -410,7 +455,7 @@ public enum RAMPressure: String, Codable {
         case .normal:
             return NSColor.systemGreen
         case .warning:
-            return NSColor.systemYellow
+            return NSColor.systemOrange
         case .critical:
             return NSColor.systemRed
         }
@@ -449,4 +494,32 @@ public struct DeviceResponse: Codable {
     public let user_code: String
     public let verification_uri_complete: URL
     public let interval: Int?
+}
+
+public enum CombinedModulesWidget: String {
+    case widgets
+    case icon
+    case bars
+    case rings
+    case dial
+    
+    public static var all: [KeyValue_t] {
+        [
+            KeyValue_t(key: Self.widgets.rawValue, value: "Widgets"),
+            KeyValue_t(key: Self.icon.rawValue, value: "App icon"),
+            KeyValue_t(key: Self.bars.rawValue, value: "Mini bars"),
+            KeyValue_t(key: Self.rings.rawValue, value: "Concentric rings"),
+            KeyValue_t(key: Self.dial.rawValue, value: "Arc dial")
+        ]
+    }
+    
+    public static var current: CombinedModulesWidget {
+        get {
+            let fallback: CombinedModulesWidget = Store.shared.bool(key: "CombinedModules_icon", defaultValue: false) ? .icon : .widgets
+            return CombinedModulesWidget(rawValue: Store.shared.string(key: "CombinedModules_display", defaultValue: fallback.rawValue)) ?? fallback
+        }
+        set { Store.shared.set(key: "CombinedModules_display", value: newValue.rawValue) }
+    }
+    
+    public var isSummaryWidget: Bool { self == .bars || self == .rings || self == .dial }
 }

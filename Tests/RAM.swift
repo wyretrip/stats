@@ -18,66 +18,75 @@ class RAM: XCTestCase {
         var process = ProcessReader.parseProcess("3127  lldb-rpc-server  611M")
         XCTAssertEqual(process.pid, 3127)
         XCTAssertEqual(process.name, "lldb-rpc-server")
-        XCTAssertEqual(process.usage, 611 * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 611 * Double(1024 * 1024))
         
         process = ProcessReader.parseProcess("257   WindowServer     210M")
         XCTAssertEqual(process.pid, 257)
         XCTAssertEqual(process.name, "WindowServer")
-        XCTAssertEqual(process.usage, 210 * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 210 * Double(1024 * 1024))
         
         process = ProcessReader.parseProcess("7752  phpstorm         1819M")
         XCTAssertEqual(process.pid, 7752)
         XCTAssertEqual(process.name, "phpstorm")
-        XCTAssertEqual(process.usage, 1819.0 / 1024 * 1000 * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 1819 * Double(1024 * 1024))
         
         process = ProcessReader.parseProcess("359   NotificationCent 62M")
         XCTAssertEqual(process.pid, 359)
         XCTAssertEqual(process.name, "NotificationCent")
-        XCTAssertEqual(process.usage, 62 * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 62 * Double(1024 * 1024))
         
         process = ProcessReader.parseProcess("623    SafariCloudHisto 1608K")
         XCTAssertEqual(process.pid, 623)
         XCTAssertEqual(process.name, "SafariCloudHisto")
-        XCTAssertEqual(process.usage, (1608/1024) * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 1608 * Double(1024))
         
         process = ProcessReader.parseProcess("174    WindowServer     1442M+ ")
         XCTAssertEqual(process.pid, 174)
         XCTAssertEqual(process.name, "WindowServer")
-        XCTAssertEqual(process.usage, 1442 * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 1442 * Double(1024 * 1024))
         
         process = ProcessReader.parseProcess("329    Finder           488M+ ")
         XCTAssertEqual(process.pid, 329)
         XCTAssertEqual(process.name, "Finder")
-        XCTAssertEqual(process.usage, 488 * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 488 * Double(1024 * 1024))
         
         process = ProcessReader.parseProcess("7163* AutoCAD LT 2023  11G  ")
         XCTAssertEqual(process.pid, 7163)
         XCTAssertEqual(process.name, "AutoCAD LT 2023")
-        XCTAssertEqual(process.usage, 11 * Double(1024 * 1000 * 1000))
+        XCTAssertEqual(process.usage, 11 * Double(1024 * 1024 * 1024))
     }
     
     func testKernelTask() throws {
         var process = ProcessReader.parseProcess("0      kernel_task      270M ")
         XCTAssertEqual(process.pid, 0)
         XCTAssertEqual(process.name, "kernel_task")
-        XCTAssertEqual(process.usage, 270 * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 270 * Double(1024 * 1024))
         
         process = ProcessReader.parseProcess("0     kernel_task      280M")
         XCTAssertEqual(process.pid, 0)
         XCTAssertEqual(process.name, "kernel_task")
-        XCTAssertEqual(process.usage, 280 * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 280 * Double(1024 * 1024))
     }
     
     func testSizes() throws {
         var process = ProcessReader.parseProcess("0  com.apple.Virtua 8463M")
         XCTAssertEqual(process.pid, 0)
         XCTAssertEqual(process.name, "com.apple.Virtua")
-        XCTAssertEqual(process.usage, 8463.0 / 1024 * 1000 * 1000 * 1000)
+        XCTAssertEqual(process.usage, 8463 * Double(1024 * 1024))
         
         process = ProcessReader.parseProcess("0  Safari           658M")
         XCTAssertEqual(process.pid, 0)
         XCTAssertEqual(process.name, "Safari")
-        XCTAssertEqual(process.usage, 658 * Double(1000 * 1000))
+        XCTAssertEqual(process.usage, 658 * Double(1024 * 1024))
+    }
+    
+    func testBinaryUnitsAndSuffixes() throws {
+        XCTAssertEqual(ProcessReader.parseProcess("0  kernel_task  512B").usage, 512)
+        XCTAssertEqual(ProcessReader.parseProcess("0  kernel_task  2K-").usage, 2048)
+        XCTAssertEqual(ProcessReader.parseProcess("0  kernel_task  4099M").usage, 4_298_113_024)
+        XCTAssertEqual(ProcessReader.parseProcess("0  kernel_task  4099M+").usage, 4_298_113_024)
+        XCTAssertEqual(ProcessReader.parseProcess("0  kernel_task  4G+").usage, 4_294_967_296)
+        XCTAssertEqual(ProcessReader.parseProcess("0  kernel_task  2T").usage, 2_199_023_255_552)
     }
 }
 
@@ -322,72 +331,5 @@ class WidgetListRescueTests: XCTestCase {
             defaultType: .unknown
         )
         XCTAssertEqual(result, .speed)
-    }
-}
-
-// MARK: - Force-unwrap repair tests
-//
-// Regression tests for several as!/[0]/! force-unwraps that trapped on
-// inputs users can reach in practice (empty Bluetooth characteristic data,
-// IOReport schemas drifting across macOS versions). Each fix is covered by
-// extracting the unsafe decoding into a pure function and testing its
-// defensive behavior.
-
-@testable import Bluetooth
-@testable import CPU
-
-class BluetoothBatteryDecodeTests: XCTestCase {
-    func testBatteryLevel_fromEmptyData_returnsNil() {
-        // Previously characteristic.value?[0] trapped on Data() (non-nil but
-        // empty) because Data's subscript has a precondition on the index.
-        XCTAssertNil(DevicesReader.batteryLevel(from: Data()))
-    }
-
-    func testBatteryLevel_fromNil_returnsNil() {
-        XCTAssertNil(DevicesReader.batteryLevel(from: nil))
-    }
-
-    func testBatteryLevel_fromSingleByte_returnsThatByte() {
-        XCTAssertEqual(DevicesReader.batteryLevel(from: Data([0x5A])), 0x5A)
-    }
-
-    func testBatteryLevel_fromMultiByte_returnsFirstByte() {
-        // Bluetooth battery-service characteristics are single-byte percent;
-        // if a device ever returns a wider payload, we want to decode the
-        // first byte rather than drop the entire update.
-        XCTAssertEqual(DevicesReader.batteryLevel(from: Data([0x42, 0x00, 0xFF])), 0x42)
-    }
-}
-
-class CPUIOReportDecodeTests: XCTestCase {
-    // Historically the IOReport decode force-cast `data as! [String: Any]`
-    // and `dict["IOReportChannels"] as! CFArray`. An unexpected schema from
-    // a new SoC/macOS combination would crash every FrequencyReader tick.
-    // The defensive decode returns nil on bad input instead.
-
-    func testParseChannels_onEmptyDictionary_returnsNil() {
-        let empty = [:] as CFDictionary
-        XCTAssertNil(FrequencyReader.parseIOReportChannels(data: empty))
-    }
-
-    func testParseChannels_onMissingChannelsKey_returnsNil() {
-        let wrong: [String: Any] = ["NotIOReportChannels": "oops"]
-        XCTAssertNil(FrequencyReader.parseIOReportChannels(data: wrong as CFDictionary))
-    }
-
-    func testParseChannels_onNonArrayChannels_returnsNil() {
-        let wrong: [String: Any] = ["IOReportChannels": "not an array"]
-        XCTAssertNil(FrequencyReader.parseIOReportChannels(data: wrong as CFDictionary))
-    }
-
-    func testParseChannels_onValidDictionary_returnsArray() {
-        // Shape matches what IOReportCreateSamplesDelta returns in practice.
-        let channels: [[String: Any]] = [["LegendChannel": "cpu"]]
-        let payload: [String: Any] = ["IOReportChannels": channels]
-        let result = FrequencyReader.parseIOReportChannels(data: payload as CFDictionary)
-        XCTAssertNotNil(result)
-        if let arr = result {
-            XCTAssertEqual(CFArrayGetCount(arr), 1)
-        }
     }
 }

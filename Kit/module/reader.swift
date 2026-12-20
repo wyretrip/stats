@@ -39,6 +39,14 @@ public protocol ReaderInternal_p {
     func read()
 }
 
+public protocol HistoryValues {
+    var historyValues: [String: Double] { get }
+}
+
+internal func readerName(_ type: AnyClass) -> String {
+    String(NSStringFromClass(type).split(separator: ".").last ?? "unknown")
+}
+
 open class Reader<T: Codable>: NSObject, ReaderInternal_p {
     public var log: NextLog {
         NextLog.shared.copy(category: "\(String(describing: self))")
@@ -50,12 +58,11 @@ open class Reader<T: Codable>: NSObject, ReaderInternal_p {
         set { self.valueQueue.sync { self._value = newValue } }
     }
     public var name: String {
-        String(NSStringFromClass(type(of: self)).split(separator: ".").last ?? "unknown")
+        readerName(type(of: self))
     }
     
     public var interval: Double? = nil
     public var defaultInterval: Int = 1
-    public var optional: Bool = false
     public var popup: Bool = false
     public var preview: Bool = false
     public var sleep: Bool = false
@@ -79,8 +86,10 @@ open class Reader<T: Codable>: NSObject, ReaderInternal_p {
     }
     
     private var lastDBWrite: Date? = nil
+    private let historyQueue = DispatchQueue(label: "eu.exelban.readerHistoryQueue")
+    private var lastHistoryRead: (uptime: TimeInterval, date: Date)? = nil
     
-    private var alignWorkItem: DispatchWorkItem?
+    private var alignGeneration: UInt = 0
     private let alignQueue = DispatchQueue(label: "eu.exelban.readerAlignQueue")
     
     public init(_ module: ModuleType, popup: Bool = false, preview: Bool = false, history: Bool = false, callback: @escaping (T?) -> Void = {_ in }) {
@@ -102,7 +111,7 @@ open class Reader<T: Codable>: NSObject, ReaderInternal_p {
     }
     
     deinit {
-        DB.shared.insert(key: "\(self.module.stringValue)@\(self.name)", value: self.value, ts: self.history)
+        DB.shared.insert(key: "\(self.module.stringValue)@\(self.name)", value: self.value)
     }
     
     public func initStoreValues(title: String) {
@@ -115,13 +124,14 @@ open class Reader<T: Codable>: NSObject, ReaderInternal_p {
         let moduleKey = "\(self.module.stringValue)@\(self.name)"
         self.value = value
         if let value {
+            self.recordHistory(value)
             self.callbackHandler(value)
-            Remote.shared.send(key: moduleKey, value: value)
+            SystemStats.shared.send(key: moduleKey, value: value)
             if let ts = self.lastDBWrite, let interval = self.interval, Date().timeIntervalSince(ts) > interval * 10 {
-                DB.shared.insert(key: moduleKey, value: value, ts: self.history)
+                DB.shared.insert(key: moduleKey, value: value)
                 self.lastDBWrite = Date()
             } else if self.lastDBWrite == nil {
-                DB.shared.insert(key: moduleKey, value: value, ts: self.history)
+                DB.shared.insert(key: moduleKey, value: value)
                 self.lastDBWrite = Date()
             }
         }
@@ -131,62 +141,98 @@ open class Reader<T: Codable>: NSObject, ReaderInternal_p {
     open func setup() {}
     open func terminate() {}
     
+    private func recordHistory(_ value: T) {
+        guard self.history, self.active else { return }
+        
+        self.historyQueue.sync {
+            guard self.active else { return }
+            let now = ProcessInfo.processInfo.systemUptime
+            let date = Date()
+            let interval = self.interval ?? Double(self.defaultInterval)
+            let previous = self.lastHistoryRead
+            self.lastHistoryRead = (now, date)
+            guard let previous else { return }
+            
+            let elapsed = now - previous.uptime
+            guard elapsed > 0, elapsed <= interval * 3 else { return }
+            guard abs(date.timeIntervalSince(previous.date) - elapsed) < max(interval, 1) else { return }
+            
+            let key = "\(self.module.stringValue)@\(self.name)"
+            if let sample = value as? HistoryValues {
+                DB.shared.recordHistory(key: key, value: sample.historyValues, at: date, duration: elapsed)
+            } else {
+                DB.shared.recordHistory(key: key, value: value, at: date, duration: elapsed)
+            }
+        }
+    }
+    
     open func start() {
-        if (self.popup || self.preview) && self.locked {
+        if (self.popup || self.preview || self.sleep) && self.locked {
             DispatchQueue.global(qos: .background).async {
                 self.read()
             }
             return
         }
         
-        if !self.initlizalized {
+        self.active = true
+        self.alignQueue.sync {
             if self.alignToSecondBoundary {
-                self.startAlignedRepeater()
-            } else {
+                if self.repeatTask == nil {
+                    self.startAlignedRepeater()
+                } else {
+                    self.repeatTask?.start()
+                }
+            } else if !self.initlizalized {
                 self.startNormalRepeater()
                 DispatchQueue.global(qos: .background).async { self.read() }
                 self.repeatTask?.start()
+                self.initlizalized = true
+            } else {
+                self.repeatTask?.start()
             }
-            self.initlizalized = true
-        } else {
-            self.repeatTask?.start()
         }
-        
-        self.active = true
     }
     
     open func pause() {
-        self.alignWorkItem?.cancel()
-        self.repeatTask?.pause()
+        self.alignQueue.sync {
+            self.alignGeneration &+= 1
+            self.repeatTask?.pause()
+        }
         self.active = false
+        self.historyQueue.sync { self.lastHistoryRead = nil }
     }
     
     open func stop() {
-        self.alignWorkItem?.cancel()
-        self.repeatTask?.pause()
-        self.repeatTask = nil
+        self.alignQueue.sync {
+            self.alignGeneration &+= 1
+            self.repeatTask?.pause()
+            self.repeatTask = nil
+            self.initlizalized = false
+        }
         self.active = false
-        self.initlizalized = false
+        self.historyQueue.sync { self.lastHistoryRead = nil }
     }
     
     public func setInterval(_ value: Int) {
         debug("Set update interval: \(value) sec", log: self.log)
         self.interval = Double(value)
         
-        if self.alignToSecondBoundary {
-            self.repeatTask?.pause()
-            self.repeatTask = nil
-            self.alignWorkItem?.cancel()
-            if self.active {
-                self.startAlignedRepeater()
+        self.alignQueue.sync {
+            if self.alignToSecondBoundary {
+                self.alignGeneration &+= 1
+                self.repeatTask?.pause()
+                self.repeatTask = nil
+                if self.active {
+                    self.startAlignedRepeater()
+                }
+            } else {
+                self.repeatTask?.reset(seconds: value, restart: self.active)
             }
-        } else {
-            self.repeatTask?.reset(seconds: value, restart: true)
         }
     }
     
     public func save(_ value: T) {
-        DB.shared.insert(key: "\(self.module.stringValue)@\(self.name)", value: value, ts: self.history, force: true)
+        DB.shared.insert(key: "\(self.module.stringValue)@\(self.name)", value: value, force: true)
     }
     
     private func delayToNextSecondBoundary() -> TimeInterval {
@@ -216,29 +262,29 @@ open class Reader<T: Codable>: NSObject, ReaderInternal_p {
             debug("Set up update interval: \(Int(interval)) sec (aligned)", log: self.log)
         }
         
-        let work = DispatchWorkItem { [weak self] in
-            guard let self else { return }
+        self.alignGeneration &+= 1
+        let generation = self.alignGeneration
+        self.alignQueue.asyncAfter(deadline: .now() + self.delayToNextSecondBoundary()) { [weak self] in
+            guard let self, self.alignGeneration == generation, self.repeatTask == nil else { return }
             
-            self.read()
+            DispatchQueue.global(qos: .background).async { self.read() }
             self.repeatTask = Repeater(seconds: Int(interval)) { [weak self] in
                 self?.read()
             }
             self.repeatTask?.start()
         }
-        
-        self.alignWorkItem?.cancel()
-        self.alignWorkItem = work
-        self.alignQueue.asyncAfter(deadline: .now() + self.delayToNextSecondBoundary(), execute: work)
     }
     
     public func sleepMode(state: Bool) {
         guard state != self.sleep else { return }
-
+        
         debug("Sleep mode: \(state ? "on" : "off")", log: self.log)
         self.sleep = state
-
+        
         if state {
-            self.pause()
+            if self.locked {
+                self.pause()
+            }
         } else {
             self.start()
         }

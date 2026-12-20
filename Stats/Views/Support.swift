@@ -13,13 +13,15 @@ import Cocoa
 import Kit
 
 internal class SupportWindow: NSWindow, NSWindowDelegate {
+    internal var onClose: (() -> Void)?
+    
     private let viewController: SupportViewController = SupportViewController()
     
     init() {
         super.init(
             contentRect: NSRect(
-                x: NSScreen.main!.frame.width - self.viewController.view.frame.width,
-                y: NSScreen.main!.frame.height - self.viewController.view.frame.height,
+                x: 0,
+                y: 0,
                 width: self.viewController.view.frame.width,
                 height: self.viewController.view.frame.height
             ),
@@ -32,6 +34,8 @@ internal class SupportWindow: NSWindow, NSWindowDelegate {
         self.titleVisibility = .hidden
         self.contentViewController = self.viewController
         self.titlebarAppearsTransparent = true
+        self.isReleasedWhenClosed = false
+        self.delegate = self
         self.positionCenter()
         self.setIsVisible(false)
         
@@ -40,10 +44,21 @@ internal class SupportWindow: NSWindow, NSWindowDelegate {
         windowController.loadWindow()
     }
     
+    func windowWillClose(_ notification: Notification) {
+        let onClose = self.onClose
+        DispatchQueue.main.async {
+            onClose?()
+        }
+    }
+    
     private func positionCenter() {
+        guard let screen = NSScreen.main else {
+            self.center()
+            return
+        }
         self.setFrameOrigin(NSPoint(
-            x: (NSScreen.main!.frame.width - self.viewController.view.frame.width)/2,
-            y: (NSScreen.main!.frame.height - self.viewController.view.frame.height)/1.75
+            x: (screen.frame.width - self.viewController.view.frame.width)/2,
+            y: (screen.frame.height - self.viewController.view.frame.height)/1.75
         ))
     }
     
@@ -101,6 +116,9 @@ private class SupportView: NSStackView {
         support.spacing = 20
         support.orientation = .horizontal
         
+        let systemStats = SupportButtonView(name: "System Stats", image: "Stats", action: {
+            NSWorkspace.shared.open(URL(string: "https://www.system-stats.com")!)
+        })
         let github = SupportButtonView(name: "GitHub Sponsors", image: "github", action: {
             NSWorkspace.shared.open(URL(string: "https://github.com/sponsors/exelban")!)
         })
@@ -114,6 +132,7 @@ private class SupportView: NSStackView {
             NSWorkspace.shared.open(URL(string: "https://patreon.com/exelban")!)
         })
         
+        support.addArrangedSubview(systemStats)
         support.addArrangedSubview(github)
         support.addArrangedSubview(paypal)
         support.addArrangedSubview(koFi)

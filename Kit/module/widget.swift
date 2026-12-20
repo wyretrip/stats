@@ -27,64 +27,61 @@ public enum widget_t: String {
     case tachometer = "tachometer"
     case state = "state"
     case text = "text"
+    case icon = "icon"
     
-    public func new(module: String, config: NSDictionary, defaultWidget: widget_t) -> SWidget? {
+    public func new(module: String, config: NSDictionary, defaultWidget: widget_t, icon: NSImage? = nil) -> SWidget? {
         guard let widgetConfig: NSDictionary = config[self.rawValue] as? NSDictionary else { return nil }
         
-        var image: NSImage? = nil
-        var preview: widget_p? = nil
-        var item: widget_p? = nil
+        guard let item = self.newView(module: module, config: widgetConfig, icon: icon, preview: false) else { return nil }
         
+        return SWidget(self, defaultWidget: defaultWidget, module: module, item: item, image: self.previewImage(module: module, config: widgetConfig, icon: icon))
+    }
+    
+    private func newView(module: String, config widgetConfig: NSDictionary, icon: NSImage?, preview: Bool) -> widget_p? {
         switch self {
         case .mini:
-            preview = Mini(title: module, config: widgetConfig, preview: true)
-            item = Mini(title: module, config: widgetConfig, preview: false)
+            return Mini(title: module, config: widgetConfig, preview: preview)
         case .lineChart:
-            preview = LineChart(title: module, config: widgetConfig, preview: true)
-            item = LineChart(title: module, config: widgetConfig, preview: false)
+            return LineChart(title: module, config: widgetConfig, preview: preview)
         case .barChart:
-            preview = BarChart(title: module, config: widgetConfig, preview: true)
-            item = BarChart(title: module, config: widgetConfig, preview: false)
+            return BarChart(title: module, config: widgetConfig, preview: preview)
         case .pieChart:
-            preview = PieChart(title: module, config: widgetConfig, preview: true)
-            item = PieChart(title: module, config: widgetConfig, preview: false)
+            return PieChart(title: module, config: widgetConfig, preview: preview)
         case .networkChart:
-            preview = NetworkChart(title: module, config: widgetConfig, preview: true)
-            item = NetworkChart(title: module, config: widgetConfig, preview: false)
+            return NetworkChart(title: module, config: widgetConfig, preview: preview)
         case .speed:
-            preview = SpeedWidget(title: module, config: widgetConfig, preview: true)
-            item = SpeedWidget(title: module, config: widgetConfig, preview: false)
+            return SpeedWidget(title: module, config: widgetConfig, preview: preview)
         case .battery:
-            preview = BatteryWidget(title: module, preview: true)
-            item = BatteryWidget(title: module, preview: false)
+            return BatteryWidget(title: module, preview: preview)
         case .batteryDetails:
-            preview = BatteryDetailsWidget(title: module, preview: true)
-            item = BatteryDetailsWidget(title: module, preview: false)
+            return BatteryDetailsWidget(title: module, preview: preview)
         case .stack:
-            preview = StackWidget(title: module, config: widgetConfig, preview: true)
-            item = StackWidget(title: module, config: widgetConfig, preview: false)
+            return StackWidget(title: module, config: widgetConfig, preview: preview)
         case .memory:
-            preview = MemoryWidget(title: module, config: widgetConfig, preview: true)
-            item = MemoryWidget(title: module, config: widgetConfig, preview: false)
+            return MemoryWidget(title: module, config: widgetConfig, preview: preview)
         case .label:
-            preview = Label(title: module, config: widgetConfig)
-            item = Label(title: module, config: widgetConfig)
+            return Label(title: module, config: widgetConfig)
         case .tachometer:
-            preview = Tachometer(title: module, preview: true)
-            item = Tachometer(title: module, preview: false)
+            return Tachometer(title: module, preview: preview)
         case .state:
-            preview = DotWidget(title: module, config: widgetConfig, preview: true)
-            item = DotWidget(title: module, config: widgetConfig, preview: false)
+            return DotWidget(title: module, config: widgetConfig, preview: preview)
         case .text:
-            preview = TextWidget(title: module, config: widgetConfig, preview: true)
-            item = TextWidget(title: module, config: widgetConfig, preview: false)
-        default: break
+            return TextWidget(title: module, preview: preview)
+        case .icon:
+            return IconWidget(title: module, config: widgetConfig, icon: icon, preview: preview)
+        default: return nil
+        }
+    }
+    
+    private func previewImage(module: String, config: NSDictionary, icon: NSImage?) -> NSImage {
+        if self == .icon, let image = icon?.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)) ?? icon {
+            return image
         }
         
-        if let view = preview {
+        if let view = self.newView(module: module, config: config, icon: icon, preview: true) {
             var width: CGFloat = view.bounds.width
             
-            switch preview {
+            switch view {
             case is Mini:
                 if module == "Battery" {
                     width = view.bounds.width + 3
@@ -116,14 +113,10 @@ public enum widget_t: String {
                 width: width - view.frame.origin.x,
                 height: view.bounds.height
             )
-            image = NSImage(data: view.dataWithPDF(inside: r))
+            return NSImage(data: view.dataWithPDF(inside: r)) ?? NSImage()
         }
         
-        if let item = item, let image = image {
-            return SWidget(self, defaultWidget: defaultWidget, module: module, item: item, image: image)
-        }
-        
-        return nil
+        return NSImage()
     }
     
     public func name() -> String {
@@ -142,6 +135,7 @@ public enum widget_t: String {
         case .tachometer: return localizedString("Tachometer widget")
         case .state: return localizedString("State widget")
         case .text: return localizedString("Text widget")
+        case .icon: return localizedString("Icon widget")
         default: return ""
         }
     }
@@ -215,7 +209,7 @@ open class WidgetWrapper: NSView, widget_p {
     
     public func redraw() {
         DispatchQueue.main.async { [weak self] in
-            self?.display()
+            self?.needsDisplay = true
         }
     }
     
@@ -272,7 +266,7 @@ public class SWidget {
     public let type: widget_t
     public let defaultWidget: widget_t
     public let module: String
-    public let image: NSImage
+    public private(set) lazy var image: NSImage = self.imageProvider()
     public var item: widget_p
     
     public var isActive: Bool {
@@ -297,6 +291,10 @@ public class SWidget {
         set { Store.shared.set(key: "\(self.module)_\(self.type)_position", value: newValue) }
     }
     
+    private var keepMenuBarPosition: Bool {
+       Store.shared.bool(key: "keep_menubar_positions", defaultValue: false)
+    }
+    
     private var list: [widget_t] {
         get {
             let string = Store.shared.string(key: "\(self.module)_widget", defaultValue: self.defaultWidget.rawValue)
@@ -305,15 +303,16 @@ public class SWidget {
         set { Store.shared.set(key: "\(self.module)_widget", value: newValue.map{ $0.rawValue }.joined(separator: ",")) }
     }
     
+    private let imageProvider: () -> NSImage
     private var menuBarItem: NSStatusItem? = nil
     private var originX: CGFloat
     
-    public init(_ type: widget_t, defaultWidget: widget_t, module: String, item: widget_p, image: NSImage) {
+    public init(_ type: widget_t, defaultWidget: widget_t, module: String, item: widget_p, image: @autoclosure @escaping () -> NSImage) {
         self.type = type
         self.module = module
         self.item = item
         self.defaultWidget = defaultWidget
-        self.image = image
+        self.imageProvider = image
         self.originX = item.frame.origin.x
         
         self.item.widthHandler = { [weak self] in
@@ -363,12 +362,9 @@ public class SWidget {
     public func setMenuBarItem(state: Bool) {
         if state {
             DispatchQueue.main.async(execute: {
-                // Release any prior item first so we don't orphan it as an
-                // empty slot in the menu bar (see StatusItemSlot).
-                StatusItemSlot.replace(
-                    &self.menuBarItem,
-                    with: NSStatusBar.system.statusItem(withLength: self.item.frame.width)
-                )
+                guard self.menuBarItem == nil else { return }
+                restoreNSStatusItemPosition(id: "\(self.module)_\(self.type.rawValue)")
+                self.menuBarItem = NSStatusBar.system.statusItem(withLength: self.item.frame.width)
                 DispatchQueue.main.async(execute: {
                     self.menuBarItem?.autosaveName = "\(self.module)_\(self.type.rawValue)"
                 })
@@ -388,7 +384,15 @@ public class SWidget {
                 self.menuBarItem?.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
             })
         } else {
-            StatusItemSlot.replace(&self.menuBarItem, with: nil)
+            let preservePosition = self.keepMenuBarPosition || Store.shared.bool(key: "CombinedModules", defaultValue: false)
+            DispatchQueue.main.async(execute: {
+                guard let item = self.menuBarItem else { return }
+                if preservePosition {
+                    saveNSStatusItemPosition(id: "\(self.module)_\(self.type.rawValue)")
+                }
+                NSStatusBar.system.removeStatusItem(item)
+                self.menuBarItem = nil
+            })
         }
     }
     
@@ -449,8 +453,8 @@ public class MenuBar {
             self.setupMenuBarItem(self.oneView)
         }
         
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForOneView), name: .toggleOneView, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(listenForWidgetRearrange), name: .widgetRearrange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForOneView), name: .toggleOneView, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.listenForWidgetRearrange), name: .widgetRearrange, object: nil)
     }
     
     deinit {
@@ -529,6 +533,7 @@ public class MenuBar {
     private func setupMenuBarItem(_ state: Bool) {
         DispatchQueue.main.async(execute: {
             if state && self.active {
+                guard self.menuBarItem == nil else { return }
                 restoreNSStatusItemPosition(id: self.moduleName)
                 // Release any prior item first so we don't orphan it as an
                 // empty slot in the menu bar (see StatusItemSlot).
@@ -540,7 +545,8 @@ public class MenuBar {
                     self.menuBarItem?.autosaveName = self.moduleName
                 })
                 self.menuBarItem?.isVisible = true
-
+                
+                self.view.setFrameOrigin(.zero)
                 self.menuBarItem?.button?.addSubview(self.view)
                 self.menuBarItem?.button?.image = NSImage()
                 self.menuBarItem?.button?.toolTip = "\(localizedString(self.moduleName))"
@@ -559,11 +565,10 @@ public class MenuBar {
     private func recalculateWidth() {
         guard self.oneView, self.active else { return }
         
-        let w = self.activeWidgets.map({ $0.item.frame.width }).reduce(0, +) +
+        let w = self.activeWidgets.isEmpty ? 0 : self.activeWidgets.map({ $0.item.frame.width }).reduce(0, +) +
             (CGFloat(self.activeWidgets.count - 1) * Constants.Widget.spacing) +
             Constants.Widget.spacing * 2
         self.menuBarItem?.length = w
-        self.view.setFrameOrigin(NSPoint(x: 0, y: 0))
         self.view.setFrameSize(NSSize(width: w, height: Constants.Widget.height))
         
         self.view.recalculate(self.sortedWidgets)
@@ -596,10 +601,12 @@ public class MenuBar {
         if self.combinedModules {
             self.oneView = true
             self.setupMenuBarItem(false)
-        } else if self.active {
-            self.oneView = Store.shared.bool(key: "\(self.moduleName)_oneView", defaultValue: self.oneView)
-            self.setupMenuBarItem(self.oneView)
+        } else {
+            self.oneView = Store.shared.bool(key: "\(self.moduleName)_oneView", defaultValue: false)
+            self.setupMenuBarItem(self.oneView && self.active)
         }
+        
+        guard self.active else { return }
         
         self.activeWidgets.forEach { (w: SWidget) in
             w.enable()

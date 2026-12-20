@@ -12,10 +12,7 @@
 import AppKit
 import Kit
 
-public class Portal: NSStackView, Portal_p {
-    public var name: String
-    
-    private var initialized: Bool = false
+public class Portal: PortalWrapper {
     private var container: ScrollableStackView = ScrollableStackView()
     
     private var list: [String: NSView] = [:]
@@ -23,41 +20,13 @@ public class Portal: NSStackView, Portal_p {
     private var unknownSensorsState: Bool {
         Store.shared.bool(key: "Sensors_unknown", defaultValue: false)
     }
+    private var fanValueState: FanValue {
+        FanValue(rawValue: Store.shared.string(key: "Sensors_popup_fanValue", defaultValue: FanValue.percentage.rawValue)) ?? .percentage
+    }
     
-    init(_ name: ModuleType) {
-        self.name = name.stringValue
-        
-        super.init(frame: NSRect( x: 0, y: 0, width: Constants.Popup.width, height: Constants.Popup.portalHeight))
-        
-        self.wantsLayer = true
-        self.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
-        self.layer?.cornerRadius = 3
-        
-        self.orientation = .vertical
-        self.distribution = .fillEqually
-        self.widthAnchor.constraint(equalToConstant: Constants.Popup.width).isActive = true
-        self.spacing = Constants.Popup.spacing
-        self.edgeInsets = NSEdgeInsets(
-            top: Constants.Popup.spacing*2,
-            left: Constants.Popup.spacing*2,
-            bottom: Constants.Popup.spacing*2,
-            right: Constants.Popup.spacing
-        )
-        
+    public override func load() {
         self.container.stackView.spacing = 0
-        
-        self.addArrangedSubview(PortalHeader(self.name))
-        self.addArrangedSubview(self.container)
-        
-        self.heightAnchor.constraint(equalToConstant: Constants.Popup.portalHeight).isActive = true
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-    
-    public override func updateLayer() {
-        self.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        self.body.addArrangedSubview(self.container)
     }
     
     public func setup(_ values: [Sensor_p]? = nil) {
@@ -72,13 +41,12 @@ public class Portal: NSStackView, Portal_p {
             self.list = [:]
         }
         
-        var width: CGFloat = self.frame.width - self.edgeInsets.left - self.edgeInsets.right
-        if list.count >= 4 {
-            width -= self.container.scrollWidth ?? Constants.Popup.margins
-        }
+        let width: CGFloat = Constants.Popup.width - self.body.edgeInsets.left - self.body.edgeInsets.right
         list.forEach { s in
             let v = ValueSensorView(s, width: width, callback: {})
+            v.update(self.formattedValue(s))
             self.container.stackView.addArrangedSubview(v)
+            v.widthAnchor.constraint(equalTo: self.container.stackView.widthAnchor).isActive = true
             self.list[s.key] = v
         }
     }
@@ -88,11 +56,17 @@ public class Portal: NSStackView, Portal_p {
             if self.window?.isVisible ?? false {
                 values.forEach { (s: Sensor_p) in
                     if let v = self.list[s.key] as? ValueSensorView {
-                        v.update(s.formattedPopupValue)
+                        v.update(self.formattedValue(s))
                     }
                 }
             }
         })
     }
     
+    private func formattedValue(_ sensor: Sensor_p) -> String {
+        if let fan = sensor as? Fan {
+            return self.fanValueState == .percentage ? "\(fan.percentage)%" : fan.formattedValue
+        }
+        return sensor.formattedPopupValue
+    }
 }

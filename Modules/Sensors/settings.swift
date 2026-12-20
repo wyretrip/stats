@@ -19,6 +19,7 @@ internal class Settings: NSStackView, Settings_v {
     private var fansSyncState: Bool = false
     private var unknownSensorsState: Bool = false
     private var fanValueState: FanValue = .percentage
+    private var widgets: [widget_t] = []
     
     public var callback: (() -> Void) = {}
     public var HIDcallback: (() -> Void) = {}
@@ -27,7 +28,6 @@ internal class Settings: NSStackView, Settings_v {
     public var selectedHandler: (String) -> Void = {_ in }
     
     private let title: String
-    private var button: NSPopUpButton?
     private var list: [Sensor_p] = []
     private var sensorsPrefs: PreferencesSection?
     private var selectedSensor: String = "Average System Total"
@@ -49,7 +49,7 @@ internal class Settings: NSStackView, Settings_v {
         self.selectedSensor = Store.shared.string(key: "\(self.title)_sensor", defaultValue: self.selectedSensor)
         
         self.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Update interval"), component: selectView(
+            PreferencesRow(localizedString("Update interval"), component: self.selectView(
                 action: #selector(self.changeUpdateInterval),
                 items: ReaderUpdateIntervals,
                 selected: "\(self.updateIntervalValue)"
@@ -57,34 +57,34 @@ internal class Settings: NSStackView, Settings_v {
         ]))
         
         self.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Fan value"), component: selectView(
+            PreferencesRow(localizedString("Fan value"), component: self.selectView(
                 action: #selector(self.toggleFanValue),
                 items: FanValues,
                 selected: self.fanValueState.rawValue
             )),
-            PreferencesRow(localizedString("Save the fan speed"), component: switchView(
+            PreferencesRow(localizedString("Save the fan speed"), component: self.switchView(
                 action: #selector(self.toggleSpeedState),
                 state: self.fanSpeedState
             )),
-            PreferencesRow(localizedString("Synchronize fan's control"), component: switchView(
+            PreferencesRow(localizedString("Synchronize fan's control"), component: self.switchView(
                 action: #selector(self.toggleFansSync),
                 state: self.fansSyncState
             ))
         ]))
         
         var sensorsRows: [PreferencesRow] = [
-            PreferencesRow(localizedString("Show unknown sensors"), component: switchView(
+            PreferencesRow(localizedString("Show unknown sensors"), component: self.switchView(
                 action: #selector(self.toggleuUnknownSensors),
                 state: self.unknownSensorsState
             ))
         ]
         if isARM {
-            sensorsRows.append(PreferencesRow(localizedString("HID sensors"), component: switchView(
+            sensorsRows.append(PreferencesRow(localizedString("HID sensors"), component: self.switchView(
                 action: #selector(self.toggleHID),
                 state: self.hidState
             )))
         }
-        sensorsRows.append(PreferencesRow(localizedString("Sensor to show"), id: "active_sensor", component: selectView(
+        sensorsRows.append(PreferencesRow(localizedString("Sensor to show"), id: "active_sensor", component: self.selectView(
             action: #selector(self.handleSelection),
             items: [],
             selected: self.selectedSensor)
@@ -98,7 +98,15 @@ internal class Settings: NSStackView, Settings_v {
         fatalError("init(coder:) has not been implemented")
     }
     
+    public override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        self.load(widgets: self.widgets)
+    }
+    
     public func load(widgets: [widget_t]) {
+        self.widgets = widgets
+        guard self.window != nil else { return }
+        
         var sensors = self.list
         guard !sensors.isEmpty else {
             return
@@ -120,7 +128,7 @@ internal class Settings: NSStackView, Settings_v {
         
         var buttonList: [KeyValue_t] = []
         types.forEach { (typ: SensorType) in
-            let section = PreferencesSection(label: localizedString(typ.rawValue))
+            let section = PreferencesSection(title: localizedString(typ.rawValue))
             section.identifier = NSUserInterfaceItemIdentifier("sensor")
             
             let filtered = sensors.filter{ $0.type == typ }
@@ -132,7 +140,7 @@ internal class Settings: NSStackView, Settings_v {
             }
             groups.forEach { (group: SensorGroup) in
                 filtered.filter{ $0.group == group }.forEach { (s: Sensor_p) in
-                    let btn = switchView(
+                    let btn = self.switchView(
                         action: #selector(self.toggleSensor),
                         state: s.state
                     )
@@ -146,10 +154,8 @@ internal class Settings: NSStackView, Settings_v {
         }
         
         if let row = self.sensorsPrefs?.findRow("active_sensor") {
-            if !widgets.isEmpty {
-                self.sensorsPrefs?.setRowVisibility(row, newState: widgets.contains(where: { $0 == .mini }))
-            }
-            row.replaceComponent(with: selectView(
+            self.sensorsPrefs?.setRowVisibility(row, newState: widgets.contains(where: { $0 == .mini }))
+            row.replaceComponent(with: self.selectView(
                 action: #selector(self.handleSelection),
                 items: buttonList,
                 selected: self.selectedSensor
@@ -160,7 +166,7 @@ internal class Settings: NSStackView, Settings_v {
     public func setList(_ list: [Sensor_p]?) {
         guard let list else { return }
         self.list = self.unknownSensorsState ? list : list.filter({ $0.group != .unknown })
-        self.load(widgets: [])
+        self.load(widgets: self.widgets)
     }
     
     @objc private func toggleSensor(_ sender: NSControl) {
